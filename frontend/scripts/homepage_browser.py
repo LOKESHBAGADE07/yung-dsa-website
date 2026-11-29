@@ -95,4 +95,10 @@ def check_homepages(browser, base, out):
             expect(page.locator("[data-builder]")).to_be_visible()
             assert urlsplit(page.url).path == "/style/fit-check/"
             check_width(page)
-            print(f"{width}px home: navigation, catalogue, Fit Check and viewport passed", flush=True)
+
+            guide = page.locator('a[href^="/style/goggles-sunglasses/"]').first
+            guide.click()
+            expect(page.get_by_role("heading", level=1)).to_be_visible()
+            assert urlsplit(page.url).path == "/style/goggles-sunglasses/"
+            check_width(page)
+            print(f"{width}px home: navigation, catalogue, Fit Check and sunglasses guide passed", flush=True)
