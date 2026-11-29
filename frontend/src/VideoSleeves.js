@@ -64,7 +64,7 @@ export default function VideoSleeves({ onPlay }) {
       <h2 id="sleeves-title">Videos</h2>
       <a href={links.youtubeVideos} target="_blank" rel="noopener noreferrer" data-testid="view-all-videos-button">All videos on YouTube</a>
     </div>
-    <ul className="sleeve-track" id="video-sleeves-track" aria-label="Featured music videos">
+    <ul ref={track} className="sleeve-track" id="video-sleeves-track" aria-label="Featured music videos">
       {featuredVideos.map((item, i) => {
         const type = item.videoType || "Official music video";
         const artwork = ytThumb(item.youtubeId, item.thumbQuality);

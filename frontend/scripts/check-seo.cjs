@@ -168,6 +168,7 @@ async function hydrateCheck(){
   const settle=()=>new Promise(resolve=>setTimeout(resolve,80));
   await settle();
   const button=document.querySelector('[data-testid="mobile-menu-button"]');
+  assert.ok(button, "Homepage failed to hydrate: " + errors.join("\n"));
   button.click();await settle();assert.equal(button.getAttribute("aria-expanded"),"true");
   document.querySelector('[data-testid="nav-music-link"]').click();await settle();assert.equal(button.getAttribute("aria-expanded"),"false");
   const video=document.querySelector('.release-row[href="https://www.youtube.com/watch?v=1CINF9mbPtU"]');
