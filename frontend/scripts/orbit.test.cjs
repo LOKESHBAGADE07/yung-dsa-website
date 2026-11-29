@@ -19,7 +19,11 @@ test('gallery, hotspots, dialog, filters, keyboard and reduced-motion behaviour 
  const root=path.resolve(__dirname,'../public/style');
  const dom=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'),{url:'https://yungdsa.com/style/',runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window,d=w.document;
- w.matchMedia=()=>({matches:true});w.ResizeObserver=class{constructor(cb){this.cb=cb;}observe(){this.cb();}};w.IntersectionObserver=class{observe(){}unobserve(){}};
+ const motion=new w.EventTarget();motion.matches=true;w.matchMedia=()=>motion;
+ w.CSS={supports:()=>true};w.ResizeObserver=class{constructor(cb){this.cb=cb;}observe(){this.cb();}};w.IntersectionObserver=class{observe(){}unobserve(){}};
+ for(const img of d.querySelectorAll('[data-orbit-card]>img')){
+  Object.defineProperties(img,{complete:{value:true},naturalWidth:{value:800,configurable:true}});
+ }
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
  w.HTMLElement.prototype.scrollTo=function(){};w.HTMLElement.prototype.scrollBy=function(){};
  let anchored=null;
@@ -42,6 +46,7 @@ test('gallery, hotspots, dialog, filters, keyboard and reduced-motion behaviour 
  assert.equal(d.querySelector('[data-rail-next]').parentElement.hidden,false);
  assert.equal(d.querySelector('[data-rail-prev]').disabled,true);
  click('[data-next]');assert.equal(d.querySelector('[data-look-name]').textContent,'Studio notes');assert.equal(w.location.hash,'#look=studio-notes');
+ assert.equal(d.querySelector('.orbit-wipe'),null,'Reduced motion keeps the original image directly visible');
  assert.ok(d.querySelector('[data-look-products] [data-look-product="cyclops-002"]'));
  assert.equal(d.querySelector('[data-orbit-card="0"]').getAttribute('aria-hidden'),'true');
  assert.ok(Array.from(d.querySelectorAll('[data-orbit-card="0"] button')).every(b=>b.tabIndex===-1));
@@ -49,6 +54,19 @@ test('gallery, hotspots, dialog, filters, keyboard and reduced-motion behaviour 
  click('[data-close]');assert.equal(d.querySelector('dialog').open,false);assert.ok(!d.body.classList.contains('dialog-open'));
  const stage=d.querySelector('[data-orbit]');stage.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}));assert.equal(d.querySelector('[data-look-name]').textContent,'After dark');
  click('[data-prev]');assert.equal(d.querySelector('[data-look-name]').textContent,'Off duty');
+ motion.matches=false;
+ click('[data-next]');assert.equal(d.querySelector('.orbit-wipe').dataset.direction,'forward');
+ click('[data-prev]');assert.equal(d.querySelectorAll('.orbit-wipe').length,1);
+ const wipe=d.querySelector('.orbit-wipe');assert.equal(wipe.dataset.direction,'back');
+ assert.equal(wipe.getAttribute('aria-hidden'),'true');assert.equal(wipe.alt,'');
+ wipe.dispatchEvent(new w.Event('animationend'));assert.ok(!d.querySelector('.orbit-wipe'));
+ click('[data-next]');motion.matches=true;motion.dispatchEvent(new w.Event('change'));
+ assert.equal(d.querySelector('.orbit-wipe'),null);
+ motion.matches=false;
+ const unloaded=d.querySelector('[data-orbit-card="1"]>img');
+ Object.defineProperty(unloaded,'naturalWidth',{value:0});
+ click('[data-next]');assert.equal(d.querySelector('.orbit-wipe'),null);
+ assert.equal(d.querySelector('[data-look-name]').textContent,'Studio notes');
  const form=d.querySelector('[data-style-filter]');form.elements.category.value='lowers';form.elements.budget.value='750';form.dispatchEvent(new w.Event('change'));assert.equal(d.querySelector('[data-empty]').hidden,false);
  click('[data-reset]');assert.equal(d.querySelector('[data-empty]').hidden,true);assert.equal(d.querySelectorAll('[data-product-id]:not([hidden])').length,6);
  assert.ok(d.querySelector('a[href="https://www.linkedin.com/in/lokeshbagade/"]'));

@@ -34,12 +34,43 @@ function sync(index){
  dots.forEach((dot,i)=>dot.setAttribute('aria-pressed',String(i===active)));
  cards.forEach((card,i)=>{card.classList.toggle('is-active',i===active);card.setAttribute('aria-hidden',String(i!==active));card.querySelectorAll('button').forEach(b=>b.tabIndex=i===active?0:-1);});
 }
-function select(value,share){target=value;sync(Math.round(value));move();if(share)history.replaceState(null,'','#look='+looks[active].id);}
+function cancelWipe(){stage.querySelector('.orbit-wipe')?.remove();}
+function revealPhoto(from,to){
+ cancelWipe();
+ if(reduced.matches||!window.CSS?.supports('clip-path','inset(0)'))return;
+ const previous=cards[from].firstElementChild,incoming=cards[to].firstElementChild;
+ if(!previous.complete||!previous.naturalWidth||!incoming.complete||!incoming.naturalWidth)return;
+ const layer=previous.cloneNode(false);
+ layer.className='orbit-wipe';
+ layer.alt='';
+ layer.setAttribute('aria-hidden','true');
+ layer.dataset.direction=core.distance(to,from,looks.length)>0?'forward':'back';
+ layer.addEventListener('animationend',()=>layer.remove(),{once:true});
+ layer.addEventListener('animationcancel',()=>layer.remove(),{once:true});
+ incoming.after(layer);
+}
+function select(value,share){
+ const previous=active,index=core.wrap(Math.round(value),looks.length);
+ target=value;
+ if(index!==previous){sync(index);revealPhoto(previous,index);}
+ move();
+ if(share)history.replaceState(null,'','#look='+looks[active].id);
+}
 function choose(index){const delta=core.distance(index,target,looks.length);select(Math.round(target+delta),true);}
 document.querySelector('[data-prev]').addEventListener('click',()=>select(Math.round(target)-1,true));
 document.querySelector('[data-next]').addEventListener('click',()=>select(Math.round(target)+1,true));
 dots.forEach((dot,i)=>dot.addEventListener('click',()=>choose(i)));
-stage.addEventListener('keydown',event=>{if(event.target!==stage)return;let next=null;if(event.key==='ArrowRight')next=Math.round(target)+1;if(event.key==='ArrowLeft')next=Math.round(target)-1;if(event.key==='Home')next=0;if(event.key==='End')next=looks.length-1;if(next!==null){event.preventDefault();select(next,true);}});
+stage.addEventListener('keydown',event=>{
+ if(event.target!==stage)return;
+ switch(event.key){
+  case 'ArrowRight': select(Math.round(target)+1,true);break;
+  case 'ArrowLeft': select(Math.round(target)-1,true);break;
+  case 'Home': choose(0);break;
+  case 'End': choose(looks.length-1);break;
+  default:return;
+ }
+ event.preventDefault();
+});
 stage.addEventListener('pointerdown',event=>{
  if(event.button!==0||event.isPrimary===false||drag||event.target.closest('button'))return;
  drag={id:event.pointerId,x:event.clientX,y:event.clientY,lastX:event.clientX,lastT:event.timeStamp,start:position,v:0,moved:false,axis:null};
@@ -48,7 +79,7 @@ stage.addEventListener('pointerdown',event=>{
 stage.addEventListener('pointermove',event=>{
  if(!drag||event.pointerId!==drag.id)return;
  const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
- if(!drag.axis&&Math.max(Math.abs(dx),Math.abs(dy))>7){drag.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';if(drag.axis==='x'){stage.setPointerCapture(event.pointerId);stage.classList.add('is-dragging');}}
+ if(!drag.axis&&Math.max(Math.abs(dx),Math.abs(dy))>7){drag.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';if(drag.axis==='x'){cancelWipe();stage.setPointerCapture(event.pointerId);stage.classList.add('is-dragging');}}
  if(drag.axis!=='x')return;
  drag.moved=true;drag.v=(event.clientX-drag.lastX)/Math.max(1,event.timeStamp-drag.lastT);drag.lastX=event.clientX;drag.lastT=event.timeStamp;
  if(frame){cancelAnimationFrame(frame);frame=0;lastTime=0;}
@@ -72,12 +103,19 @@ new ResizeObserver(render).observe(stage);
 function restoreLookFromHash(){
  const index=core.decode(location.hash,looks);
  if(index<0)return;
+ cancelWipe();
  if(frame)cancelAnimationFrame(frame);
  frame=0;lastTime=0;position=target=index;sync(index);render();
  stage.closest('#orbit').scrollIntoView({block:'start',behavior:'instant'});
 }
 restoreLookFromHash();render();
 window.addEventListener('hashchange',restoreLookFromHash);
+reduced.addEventListener?.('change',()=>{
+ if(!reduced.matches)return;
+ cancelWipe();
+ if(frame)cancelAnimationFrame(frame);
+ frame=0;lastTime=0;position=target;render();
+});
 const dialog=document.querySelector('[data-dialog]');let returnFocus=null;
 function openDetail(id,trigger){const template=document.querySelector('[data-detail="'+id+'"]');if(!template)return;returnFocus=trigger;dialog.querySelector('[data-dialog-content]').replaceChildren(template.content.cloneNode(true));dialog.showModal();document.body.classList.add('dialog-open');dialog.querySelector('[data-close]').focus();}
 document.addEventListener('click',event=>{const button=event.target.closest('[data-quick]');if(button)openDetail(button.dataset.quick,button);});

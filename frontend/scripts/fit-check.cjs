@@ -40,7 +40,7 @@ module.exports = function fitCheckPage(catalogue) {
 <html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${title}</title><meta name="description" content="${description}"><link rel="canonical" href="${url}">
 <meta property="og:title" content="06 Fit Check · Yung DSA"><meta property="og:description" content="${description}"><meta property="og:url" content="${url}"><meta property="og:type" content="website">
-<link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/style/fit-check/fit.css">
+<link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/fonts/site.css"><link rel="stylesheet" href="/style/fit-check/fit.css">
 <script type="application/ld+json">${json({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbs})}</script>
 <script src="/guides/static-metrics.js" defer></script><script src="/style/style.js" defer></script><script src="/style/fit-check/card.js" defer></script><script src="/style/fit-check/fit.js" defer></script>
 </head><body><a class="skip" href="#main">Skip to fit check</a>

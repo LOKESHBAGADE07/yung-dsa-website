@@ -7,9 +7,26 @@
   const shareStatus = document.querySelector('[data-share-status]');
   const linkBox = document.querySelector('[data-link-box]');
   const linkField = document.getElementById('fit-link');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const byId = new Map(products.map(product => [product.id, product]));
   const money = amount => '₹' + amount.toLocaleString('en-IN');
   let lastCompleted = '';
+
+  function settleFit() {
+    for (const animation of document.getAnimations?.() || []) {
+      if (animation.id === 'fit-paper') animation.cancel();
+    }
+  }
+
+  function settleIn(element, from, duration, delay = 0) {
+    if (reducedMotion.matches || !element?.animate) return;
+    element.animate(
+      [{ transform: from, opacity: .65 }, { transform: 'none', opacity: 1 }],
+      { id: 'fit-paper', duration, delay, easing: 'cubic-bezier(.2,.78,.26,1)', fill: 'backwards' }
+    );
+  }
+
+  reducedMotion.addEventListener?.('change', () => { if (reducedMotion.matches) settleFit(); });
 
   function selection() {
     const values = form.elements;
@@ -55,6 +72,7 @@
   }
 
   function showResult(show, focus = false) {
+    settleFit();
     form.hidden = show;
     result.hidden = !show;
     linkBox.hidden = true;
@@ -62,6 +80,12 @@
     if (focus) {
       const target = show ? document.getElementById('result-title') : form.querySelector('input:checked');
       target.focus();
+      if (show) {
+        settleIn(document.querySelector('.hero-piece.frames'), 'translate(-8px, 5px) rotate(-1deg)', 280);
+        settleIn(document.querySelector('.hero-piece.lowers'), 'translate(8px, 5px) rotate(1deg)', 280, 35);
+        settleIn(document.querySelector('.receipt'), 'translateY(-9px)', 280, 90);
+        settleIn(target, 'translateY(8px)', 230);
+      }
     }
   }
 
@@ -85,7 +109,16 @@
     showResult(Boolean(valid));
   }
 
-  form.addEventListener('change', () => { status.textContent = ''; paint(); });
+  form.addEventListener('change', event => {
+    status.textContent = '';
+    settleFit();
+    paint();
+    const input = event.target;
+    if (input.name === 'frames' || input.name === 'lowers') {
+      settleIn(input.nextElementSibling.querySelector('.selection-mark'), 'scale(.72)', 160);
+      settleIn(document.querySelector('.hero-piece.' + input.name + ' .product-photo'), 'translateY(5px) scale(.985)', 220);
+    }
+  });
   form.addEventListener('submit', event => {
     event.preventDefault();
     const fit = paint();
