@@ -88,7 +88,7 @@ function App() {
     </header>
 
     <main id="main">
-      <aside className="concept-notice" aria-label="Website disclosure" data-testid="concept-disclosure">Independent fan guide by <a href="https://www.linkedin.com/in/lokeshbagade/" {...ext}>Lokesh Bagade</a>. Unaffiliated with Yung DSA or his team.</aside>
+      <aside className="concept-notice" aria-label="Website disclosure" data-testid="concept-disclosure">Independent fan guide by <a href="https://www.linkedin.com/in/lokeshbagade/" {...ext}>Lokesh Bagade</a>. Not affiliated with or endorsed by Yung DSA or his team.</aside>
       <section className="hero" id="home" data-testid="hero-section">
         <div className="hero-media"><picture><source media="(max-width: 600px)" srcSet={images.heroPortrait} width="900" height="900" /><img src={images.hero} srcSet={`${images.heroSmall} 320w, ${images.hero} 1280w`} sizes="100vw" alt="Yung DSA" fetchPriority="high" width="1280" height="720" data-testid="hero-image" /></picture></div>
         <div className="hero-inner container">
