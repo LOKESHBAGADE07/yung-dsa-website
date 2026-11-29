@@ -1,0 +1,51 @@
+name: Measure catalogue image bytes
+on:
+  push:
+    branches: ['qa/catalogue-image-bytes-20261129']
+    paths: ['.github/workflows/catalogue-image-bytes.yml']
+permissions: {}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read official YouTube JPEG dimensions and response sizes
+        shell: python
+        run: |
+          import struct
+          from urllib.request import Request, urlopen
+          
+          def dimensions(jpeg):
+              if not jpeg.startswith(b'\xff\xd8'):
+                  raise ValueError('unexpected image format')
+              offset = 2
+              while jpeg[offset] == 0xff:
+                  marker = jpeg[offset + 1]
+                  length = int.from_bytes(jpeg[offset + 2:offset + 4], 'big')
+                  if marker in (0xc0, 0xc1, 0xc2):
+                      height, width = struct.unpack_from('>HH', jpeg, offset + 5)
+                      return width, height
+                  if marker == 0xda or length < 2:
+                      break
+                  offset += 2 + length
+              raise ValueError('missing JPEG dimensions')
+          
+          def download(video, quality):
+              url = f'https://img.youtube.com/vi/{video}/{quality}.jpg'
+              with urlopen(Request(url, headers={'Accept': 'image/jpeg'}), timeout=12) as response:
+                  if response.status != 200:
+                      raise ValueError(f'{url}: {response.status}')
+                  body = response.read()
+                  return len(body), dimensions(body)
+          
+          ids = ["D72IGt5CYl4","1CINF9mbPtU","XbG9xca0Qvo","0fb4zmzR2JA","ZMQBrlntZEM","plK0mRQEluI","dkbu2RVP190","Ym4ti89tItw","Lfwt1_gpjLA","_bo7av8niN4","b8NJ1sBYzwk","qJDaBaLJWng","njp-feQu9iE"]
+          original = smaller = 0
+          for video in ids:
+              old = 'hqdefault' if video == 'Ym4ti89tItw' else 'maxresdefault'
+              n, dims = download(video, 'mqdefault')
+              assert dims == (320, 180), (video, dims)
+              m, old_dims = download(video, old)
+              print(f'{video} {old} {old_dims[0]}x{old_dims[1]} {m} -> mqdefault {dims[0]}x{dims[1]} {n}', flush=True)
+              original += m
+              smaller += n
+          print(f'Total JPEG response bodies: {original} -> {smaller} bytes')
