@@ -41,7 +41,7 @@ document.querySelector('[data-next]').addEventListener('click',()=>select(Math.r
 dots.forEach((dot,i)=>dot.addEventListener('click',()=>choose(i)));
 stage.addEventListener('keydown',event=>{if(event.target!==stage)return;let next=null;if(event.key==='ArrowRight')next=Math.round(target)+1;if(event.key==='ArrowLeft')next=Math.round(target)-1;if(event.key==='Home')next=0;if(event.key==='End')next=looks.length-1;if(next!==null){event.preventDefault();select(next,true);}});
 stage.addEventListener('pointerdown',event=>{
- if(event.button!==0||event.target.closest('button'))return;
+ if(event.button!==0||event.isPrimary===false||drag||event.target.closest('button'))return;
  drag={id:event.pointerId,x:event.clientX,y:event.clientY,lastX:event.clientX,lastT:event.timeStamp,start:position,v:0,moved:false,axis:null};
  suppressClick=false;
 });
@@ -69,8 +69,15 @@ stage.addEventListener('click',event=>{
  const card=event.target.closest('[data-orbit-card]');if(card&&Number(card.dataset.orbitCard)!==active)choose(Number(card.dataset.orbitCard));
 });
 new ResizeObserver(render).observe(stage);
-const initial=core.decode(location.hash,looks);if(initial>=0){position=target=initial;sync(initial);}render();
-window.addEventListener('hashchange',()=>{const i=core.decode(location.hash,looks);if(i>=0)choose(i);});
+function restoreLookFromHash(){
+ const index=core.decode(location.hash,looks);
+ if(index<0)return;
+ if(frame)cancelAnimationFrame(frame);
+ frame=0;lastTime=0;position=target=index;sync(index);render();
+ stage.closest('#orbit').scrollIntoView({block:'start',behavior:'instant'});
+}
+restoreLookFromHash();render();
+window.addEventListener('hashchange',restoreLookFromHash);
 const dialog=document.querySelector('[data-dialog]');let returnFocus=null;
 function openDetail(id,trigger){const template=document.querySelector('[data-detail="'+id+'"]');if(!template)return;returnFocus=trigger;dialog.querySelector('[data-dialog-content]').replaceChildren(template.content.cloneNode(true));dialog.showModal();document.body.classList.add('dialog-open');dialog.querySelector('[data-close]').focus();}
 document.addEventListener('click',event=>{const button=event.target.closest('[data-quick]');if(button)openDetail(button.dataset.quick,button);});
@@ -78,7 +85,11 @@ dialog.querySelector('[data-close]').addEventListener('click',()=>dialog.close()
 dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
 dialog.addEventListener('close',()=>{document.body.classList.remove('dialog-open');dialog.querySelector('[data-dialog-content]').replaceChildren();if(returnFocus&&returnFocus.isConnected)returnFocus.focus({preventScroll:true});});
 const grid=document.querySelector('[data-product-grid]'),previous=document.querySelector('[data-rail-prev]'),next=document.querySelector('[data-rail-next]');
-function railState(){previous.disabled=grid.scrollLeft<2;next.disabled=grid.scrollLeft+grid.clientWidth>=grid.scrollWidth-3;}
+function railState(){
+ previous.disabled=grid.scrollLeft<2;
+ next.disabled=grid.scrollLeft+grid.clientWidth>=grid.scrollWidth-3;
+ previous.parentElement.hidden=grid.scrollWidth<=grid.clientWidth+3;
+}
 previous.addEventListener('click',()=>grid.scrollBy({left:-grid.clientWidth*.8,behavior:reduced.matches?'auto':'smooth'}));
 next.addEventListener('click',()=>grid.scrollBy({left:grid.clientWidth*.8,behavior:reduced.matches?'auto':'smooth'}));
 grid.addEventListener('scroll',railState,{passive:true});new ResizeObserver(railState).observe(grid);
@@ -86,7 +97,14 @@ document.querySelector('[data-style-filter]').addEventListener('change',()=>{gri
 document.querySelector('[data-reset]').addEventListener('click',()=>requestAnimationFrame(railState));
 railState();
 new IntersectionObserver(entries=>header.classList.toggle('is-scrolled',!entries[0].isIntersecting),{rootMargin:'-90px 0px 0px 0px'}).observe(document.querySelector('.edit-hero'));
-const menu=document.querySelector('.mobile-menu');menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.open=false));document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false;});
+const menu=document.querySelector('.mobile-menu');
+menu.addEventListener('click',event=>{if(event.target.closest('a'))menu.open=false;});
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape'||!menu.open)return;
+ menu.open=false;menu.querySelector('summary').focus();
+});
+document.addEventListener('click',event=>{if(menu.open&&!menu.contains(event.target))menu.open=false;});
+window.addEventListener('resize',()=>{if(innerWidth>760&&menu.open)menu.open=false;});
 const reveal=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.remove('is-pending');reveal.unobserve(entry.target);}}),{threshold:.08});
 if(!reduced.matches)document.querySelectorAll('.pieces-heading,.guide-section>div').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('reveal','is-pending');reveal.observe(el);}});
 document.querySelectorAll('img').forEach(img=>{const fail=()=>img.parentElement.classList.add('image-unavailable');img.addEventListener('error',fail);if(img.complete&&!img.naturalWidth)fail();});

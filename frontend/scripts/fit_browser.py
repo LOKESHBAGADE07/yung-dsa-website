@@ -12,6 +12,7 @@ from urllib.error import URLError
 from urllib.request import urlopen
 
 from playwright.sync_api import expect, sync_playwright
+from homepage_browser import check_homepages
 
 ROOT = Path(__file__).resolve().parents[1]
 ROUTE = "/style/fit-check/"
@@ -109,6 +110,8 @@ def run(base, out, live):
     out.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as api:
         browser = api.chromium.launch(executable_path=shutil.which("google-chrome"), args=["--no-sandbox"])
+        if not live:
+            check_homepages(browser, base, out)
         for width, height in ([(390, 844)] if live else [(390, 844), (320, 740), (1440, 975)]):
             ctx = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce",
                                       color_scheme="light", has_touch=width < 500, accept_downloads=True)
@@ -150,14 +153,27 @@ def run(base, out, live):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
             assert page.locator(".segments label").first.bounding_box()["height"] >= 44
             assert page.locator(".piece-choice").first.bounding_box()["height"] >= 44
+            if width < 500:
+                choices = page.locator('.choice-group').first.locator('.piece-choice')
+                first, second = [choices.nth(i).bounding_box() for i in (0, 1)]
+                assert first["height"] >= 60 and second["y"] >= first["y"] + first["height"]
+                expect(choices.first.locator(".tile-shape")).to_have_text("Shield frame")
+                expect(page.locator("[data-action-total]")).to_be_visible()
+            else:
+                expect(page.locator(".action-receipt")).to_be_hidden()
             if not live:
                 # Layout assertions and screenshots are independent of transient image CDNs.
                 page.screenshot(path=out / f"builder-{width}.png", full_page=True, timeout=25000)
             page.locator('label:has(input[value="cyclops-002"])').click()
             page.locator('label:has(input[value="waffle-pants"])').click()
             expect(page.locator("[data-balance]")).to_have_text("₹700 over budget")
+            if width < 500:
+                expect(page.locator("[data-action-balance]")).to_have_text("₹700 over budget")
             page.locator('label:has(input[value="3500"])').click()
             expect(page.locator("[data-balance]")).to_have_text("₹300 under budget")
+            if width < 500:
+                expect(page.locator("[data-action-total]")).to_have_text("₹3,200")
+                expect(page.locator("[data-action-balance]")).to_have_text("₹300 under budget")
             page.get_by_role("button", name="Reveal my fit").click()
             expect(page.locator("#result-title")).to_be_focused()
             expect(page.locator("[data-total]")).to_have_text("₹3,200")

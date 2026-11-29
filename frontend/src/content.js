@@ -14,6 +14,7 @@ export const ytEmbed = (id) => `https://www.youtube-nocookie.com/embed/${id}?aut
 export const spotifyEmbed = "https://open.spotify.com/embed/artist/5e8gOu2fk8b1txcXWlX1Pl?utm_source=generator&theme=0";
 
 export const images = {
+  heroPortrait: "/media/official-portrait-youtube.jpg",
   // Official still from the MAAF KAR music video (Sony Music India, 2025)
   hero: "https://i.ytimg.com/vi/plK0mRQEluI/maxresdefault.jpg",
   heroSmall: "https://i.ytimg.com/vi/plK0mRQEluI/mqdefault.jpg",

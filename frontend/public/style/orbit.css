@@ -19,3 +19,35 @@
 @media print{.edit-header,.hero-photo,.js-only,.filter,.piece-dialog{display:none!important}.edit-hero{height:auto;min-height:0;background:#fff;color:#000;padding:35px}.hero-content{position:static;transform:none}.hero-foot{display:none}.product-grid{display:grid;grid-auto-flow:row;grid-template-columns:1fr 1fr}.edit-image{height:200px}.orbit-stage{display:none}.edit-footer{background:#fff;color:#000}}
 
 .hero-fit{display:inline-flex;align-items:center;min-height:48px;margin-left:1rem;color:#fff;text-decoration:underline;text-underline-offset:4px}.hero-fit:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hero-content>p:not(.eyebrow){max-width:34ch}
+.hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 22px}
+.hero-actions .hero-fit{gap:6px;margin:0}
+.pieces-status{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}
+.pieces-status .result-count{margin:0}
+.pieces-status .rail-nav[hidden]{display:none!important}
+.hero-photo.image-unavailable:before,.orbit-card.image-unavailable:before{content:'Artist photo unavailable';}
+@media(max-width:760px){
+  .edit-hero{height:auto;min-height:clamp(520px,84svh,710px);max-height:none;display:flex;flex-direction:column;justify-content:flex-end;padding-top:125px}
+  .hero-content,.hero-foot{position:relative;inset:auto;margin:0 7vw}
+  .hero-content h1{font-size:clamp(56px,14vw,80px);line-height:.98}
+  .hero-foot{margin-top:24px;padding-bottom:20px;gap:4px}
+  .hero-actions .hero-fit{min-height:44px}
+  .mobile-menu nav{max-height:calc(100svh - 90px);overflow:auto;overscroll-behavior:contain}
+  .mobile-menu nav a{display:flex;align-items:center;min-height:44px}
+  .orbit-heading{margin:28px 0 18px}
+  .orbit-stage{height:clamp(280px,49svh,365px)}
+  .orbit-card{height:calc(100% - 57px);width:auto;aspect-ratio:240 / 304;top:12px;margin:0;translate:-50% 0}
+  .orbit-navigation{gap:12px}
+  .hotspot,.orbit-navigation>button,.look-dots button{width:44px;height:44px}
+  .hotspot{margin:-22px 0 0 -22px}
+  .drag-hint{bottom:10px}
+  .is-enhanced .pieces-status .rail-nav:not([hidden]){display:flex!important}
+  .edit-card .retailer-link,.look-product a{display:inline-flex;align-items:center;min-height:44px}
+}
+@media(max-height:500px) and (max-width:950px){
+  .edit-hero{min-height:440px}
+  .edit-header,.edit-header.is-scrolled{padding-top:8px;padding-bottom:8px}
+  .orbit-section .orbit-stage{height:265px}
+  .orbit-card{height:210px;width:165px;margin-left:-82.5px;top:4px;translate:none}
+  .mobile-menu nav{max-height:calc(100svh - 62px)}
+}

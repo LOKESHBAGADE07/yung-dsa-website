@@ -41,11 +41,16 @@
       shop.textContent = (slot === 'frames' ? 'Sunglasses at ' : 'Lowers at ') + item.merchant + ' ↗';
     }
     const difference = fit.budget - fit.total;
-    document.querySelector('[data-total]').textContent = money(fit.total);
-    const balance = document.querySelector('[data-balance]');
-    balance.textContent = difference === 0 ? 'Exactly on budget' :
+    const totalText = money(fit.total);
+    const balanceText = difference === 0 ? 'Exactly on budget' :
       money(Math.abs(difference)) + (difference < 0 ? ' over budget' : ' under budget');
-    balance.toggleAttribute('data-over', difference < 0);
+    for (const total of document.querySelectorAll('[data-total], [data-action-total]')) {
+      total.textContent = totalText;
+    }
+    for (const balance of document.querySelectorAll('[data-balance], [data-action-balance]')) {
+      balance.textContent = balanceText;
+      balance.toggleAttribute('data-over', difference < 0);
+    }
     return fit;
   }
 

@@ -14,7 +14,7 @@ function productChoices(label, name, products) {
       <input type="radio" name="${name}" value="${escape(p.id)}" ${index === 0 ? 'checked' : ''}>
       <span class="tile"><span class="tile-image"><img src="${escape(p.image)}" width="${p.imageWidth}" height="${p.imageHeight}" alt="" loading="lazy" decoding="async"></span>
       <span class="selection-mark" aria-hidden="true">✓</span>
-      <span class="tile-name">${escape(p.name)}</span><span class="tile-price">${money(p.price)}</span></span>
+      <span class="tile-name">${escape(p.name)}</span><span class="tile-shape">${escape(p.shape)}</span><span class="tile-price">${money(p.price)}</span></span>
     </label>`).join('')}
   </div></fieldset>`;
 }
@@ -49,7 +49,7 @@ module.exports = function fitCheckPage(catalogue) {
 <div class="workspace">
 <section class="look-sheet" aria-label="Your selected pair">
   <div class="diptych">${productFigure(first, 'frames')}${productFigure(second, 'lowers')}</div>
-  <div class="receipt" aria-live="polite" aria-atomic="true"><div><span>Pair total</span><strong data-total>${money(total)}</strong></div><p data-balance>${money(Math.abs(2500-total))} ${total > 2500 ? 'over' : 'under'} budget</p></div>
+  <div class="receipt" id="pair-receipt" aria-live="polite" aria-atomic="true"><div><span>Pair total</span><strong data-total>${money(total)}</strong></div><p data-balance>${money(Math.abs(2500-total))} ${total > 2500 ? 'over' : 'under'} budget</p></div>
   <p class="fine">Similar-style picks · Prices checked <time datetime="${escape(catalogue.updatedAt)}">${date}</time>. Delivery and stock depend on the retailer.</p>
 </section>
 <div class="work-controls">
@@ -60,7 +60,10 @@ module.exports = function fitCheckPage(catalogue) {
   </div></fieldset>
   ${productChoices('Sunglasses', 'frames', frames)}
   ${productChoices('Lowers', 'lowers', lowers)}
-  <button class="primary" type="submit">Reveal my fit <span aria-hidden="true">↗</span></button>
+  <div class="builder-action">
+    <div class="action-receipt" aria-hidden="true"><span>Pair total <strong data-action-total></strong></span><span data-action-balance></span></div>
+    <button class="primary" type="submit" aria-describedby="pair-receipt">Reveal my fit <span aria-hidden="true">↗</span></button>
+  </div>
 </form>
 <section class="result" data-result hidden aria-labelledby="result-title">
   <h2 id="result-title" tabindex="-1">Your fit is ready.</h2><p>Send this pair to a friend or save a portrait card.</p>

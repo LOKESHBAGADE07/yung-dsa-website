@@ -13,7 +13,7 @@
   <div class="diptych"><figure class="hero-piece frames"><div class="product-photo"><img data-photo="frames" src="https://www.urbanmonkey.com/cdn/shop/files/y2k-001-sg3576-c1-577701.jpg?v=1734936217&amp;width=800" alt="y2k // 001" width="1184" height="1184" fetchpriority="high"></div>
     <figcaption><span>Sunglasses</span><strong data-name="frames">y2k // 001</strong></figcaption></figure><figure class="hero-piece lowers"><div class="product-photo"><img data-photo="lowers" src="https://www.urbanmonkey.com/cdn/shop/files/4_42dbb6c3-16ba-4702-936d-24c39406d71c.png?v=1770027325&amp;width=800" alt="Oxidized Relaxed Rivet Denim" width="1184" height="1775" fetchpriority="high"></div>
     <figcaption><span>Lowers</span><strong data-name="lowers">Oxidized Relaxed Rivet Denim</strong></figcaption></figure></div>
-  <div class="receipt" aria-live="polite" aria-atomic="true"><div><span>Pair total</span><strong data-total>₹2,050</strong></div><p data-balance>₹450 under budget</p></div>
+  <div class="receipt" id="pair-receipt" aria-live="polite" aria-atomic="true"><div><span>Pair total</span><strong data-total>₹2,050</strong></div><p data-balance>₹450 under budget</p></div>
   <p class="fine">Similar-style picks · Prices checked <time datetime="2026-11-26">26 Nov 2026</time>. Delivery and stock depend on the retailer.</p>
 </section>
 <div class="work-controls">
@@ -27,17 +27,17 @@
       <input type="radio" name="frames" value="y2k-001" checked>
       <span class="tile"><span class="tile-image"><img src="https://www.urbanmonkey.com/cdn/shop/files/y2k-001-sg3576-c1-577701.jpg?v=1734936217&amp;width=800" width="1184" height="1184" alt="" loading="lazy" decoding="async"></span>
       <span class="selection-mark" aria-hidden="true">✓</span>
-      <span class="tile-name">y2k // 001</span><span class="tile-price">₹650</span></span>
+      <span class="tile-name">y2k // 001</span><span class="tile-shape">Shield frame</span><span class="tile-price">₹650</span></span>
     </label><label class="piece-choice">
       <input type="radio" name="frames" value="ape-x-002" >
       <span class="tile"><span class="tile-image"><img src="https://www.urbanmonkey.com/cdn/shop/files/urban-monkey-apex-blue-sports-sunglasses-01-661671.jpg?v=1733829227&amp;width=800" width="1184" height="1184" alt="" loading="lazy" decoding="async"></span>
       <span class="selection-mark" aria-hidden="true">✓</span>
-      <span class="tile-name">Ape-X // 002</span><span class="tile-price">₹700</span></span>
+      <span class="tile-name">Ape-X // 002</span><span class="tile-shape">Bold rectangle</span><span class="tile-price">₹700</span></span>
     </label><label class="piece-choice">
       <input type="radio" name="frames" value="cyclops-002" >
       <span class="tile"><span class="tile-image"><img src="https://www.urbanmonkey.com/cdn/shop/files/cyclops-white-sunglasses-01-559561.jpg?v=1733829637&amp;width=800" width="1184" height="1184" alt="" loading="lazy" decoding="async"></span>
       <span class="selection-mark" aria-hidden="true">✓</span>
-      <span class="tile-name">Cyclops // 002</span><span class="tile-price">₹750</span></span>
+      <span class="tile-name">Cyclops // 002</span><span class="tile-shape">Low rectangle</span><span class="tile-price">₹750</span></span>
     </label>
   </div></fieldset>
   <fieldset class="choice-group"><legend>Lowers</legend><div class="choice-grid">
@@ -45,20 +45,23 @@
       <input type="radio" name="lowers" value="rivet-denim-black" checked>
       <span class="tile"><span class="tile-image"><img src="https://www.urbanmonkey.com/cdn/shop/files/4_42dbb6c3-16ba-4702-936d-24c39406d71c.png?v=1770027325&amp;width=800" width="1184" height="1775" alt="" loading="lazy" decoding="async"></span>
       <span class="selection-mark" aria-hidden="true">✓</span>
-      <span class="tile-name">Oxidized Relaxed Rivet Denim</span><span class="tile-price">₹1,400</span></span>
+      <span class="tile-name">Oxidized Relaxed Rivet Denim</span><span class="tile-shape">Wide leg</span><span class="tile-price">₹1,400</span></span>
     </label><label class="piece-choice">
       <input type="radio" name="lowers" value="waffle-pants" >
       <span class="tile"><span class="tile-image"><img src="https://www.urbanmonkey.com/cdn/shop/files/6_b5c3fa48-55a9-47d3-a066-18f4a81d2d70.jpg?v=1792995119&amp;width=800" width="1183" height="1479" alt="" loading="lazy" decoding="async"></span>
       <span class="selection-mark" aria-hidden="true">✓</span>
-      <span class="tile-name">Waffle Textured Loose Fit Pants</span><span class="tile-price">₹2,450</span></span>
+      <span class="tile-name">Waffle Textured Loose Fit Pants</span><span class="tile-shape">Relaxed fit</span><span class="tile-price">₹2,450</span></span>
     </label><label class="piece-choice">
       <input type="radio" name="lowers" value="1998-denim" >
       <span class="tile"><span class="tile-image"><img src="https://eevz.in/cdn/shop/files/Untitled_design-18.png?v=1786635152&amp;width=900" width="672" height="1007" alt="" loading="lazy" decoding="async"></span>
       <span class="selection-mark" aria-hidden="true">✓</span>
-      <span class="tile-name">1998 Denim</span><span class="tile-price">₹1,999</span></span>
+      <span class="tile-name">1998 Denim</span><span class="tile-shape">Oversized barrel</span><span class="tile-price">₹1,999</span></span>
     </label>
   </div></fieldset>
-  <button class="primary" type="submit">Reveal my fit <span aria-hidden="true">↗</span></button>
+  <div class="builder-action">
+    <div class="action-receipt" aria-hidden="true"><span>Pair total <strong data-action-total></strong></span><span data-action-balance></span></div>
+    <button class="primary" type="submit" aria-describedby="pair-receipt">Reveal my fit <span aria-hidden="true">↗</span></button>
+  </div>
 </form>
 <section class="result" data-result hidden aria-labelledby="result-title">
   <h2 id="result-title" tabindex="-1">Your fit is ready.</h2><p>Send this pair to a friend or save a portrait card.</p>
