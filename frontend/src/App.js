@@ -5,9 +5,11 @@ import "./artist-motion.css";
 import "./artist-profile.css";
 import "./release-scroll.css";
 import "./artist-scroll.css";
+import VideoSleeves from "./VideoSleeves";
 import editorial from "./editorial.json";
 import { ArrowUpRight, ChevronDown, Menu, Play, X } from "lucide-react";
-import { featuredVideos, images, latestRelease, links, platforms, press, releases, spotifyEmbed, ytEmbed, ytThumb, ytWatch } from "./content";
+import { images, latestRelease, links, platforms, press, releases, spotifyEmbed, ytEmbed, ytThumb, ytWatch } from "./content";
+import ReleaseArtwork from "./ReleaseArtwork";
 
 const nav = [
   { label: "Music", href: "#music", id: "music" },
@@ -17,14 +19,9 @@ const nav = [
   { label: "Artist bio", href: "/press-kit.html", id: "bio" },
 ];
 const ext = { target: "_blank", rel: "noopener noreferrer" };
-const thumb = (item) => ytThumb(item.youtubeId, item.thumbQuality);
 
 const compactViewport = "(max-width: 900px)";
 const visibleReleaseCount = 4;
-
-function updateReleaseArt(img) {
-  if (img) img.toggleAttribute("data-unavailable", img.complete && !img.naturalWidth);
-}
 
 function ReleaseRow({ release, index, onPlay }) {
   return <a className="release-row" href={ytWatch(release.youtubeId)} {...ext}
@@ -152,7 +149,9 @@ function App() {
         <aside className="concept-notice" aria-label="Website disclosure" data-testid="concept-disclosure">Independent fan guide by <a href="https://www.linkedin.com/in/lokeshbagade/" {...ext}>Lokesh Bagade</a>. Not affiliated with or endorsed by Yung DSA or his team.</aside>
       </section>
 
-      <section className="release-feature section-pad motion-section" id="music" data-testid="latest-release-section"><div className="release-grid"><div className="release-art-wrap"><a className="art-play" href={ytWatch(latestRelease.youtubeId)} {...ext} data-testid="latest-release-play-button" aria-label={`Watch ${latestRelease.title} ${latestRelease.videoType.toLowerCase()}`} onClick={(event) => openVideo(event, latestRelease)}><span className="release-art-fallback" aria-hidden="true">{latestRelease.title}</span><img ref={updateReleaseArt} onLoad={event => updateReleaseArt(event.currentTarget)} onError={event => updateReleaseArt(event.currentTarget)} src={ytThumb(latestRelease.youtubeId)} alt="" width="1280" height="720" loading="lazy" decoding="async" data-testid="latest-release-artwork" /><span className="play-ring"><Play fill="white" size={22} /></span></a></div><div className="release-copy"><p className="eyebrow">{latestRelease.videoType}</p><h2 data-testid="latest-release-title">{latestRelease.title}</h2><p className="release-meta">{latestRelease.type} <span>/</span> {latestRelease.year}</p><p className="muted-copy">{latestRelease.detail}</p><a className="button button-outline" data-testid="latest-release-listen-button" href={ytWatch(latestRelease.youtubeId)} {...ext}>WATCH ON YOUTUBE <ArrowUpRight size={17} /></a><div className="platform-row"><span>ALSO ON</span><a data-testid="latest-platform-spotify" href={links.spotify} {...ext}>Spotify</a><a data-testid="latest-platform-apple-music" href={latestRelease.appleMusic} {...ext}>Apple Music</a></div></div></div></section>
+      <section className="release-feature section-pad motion-section" id="music" data-testid="latest-release-section"><div className="release-grid"><div className="release-art-wrap"><a className="art-play" href={ytWatch(latestRelease.youtubeId)} {...ext} data-testid="latest-release-play-button" aria-label={`Watch ${latestRelease.title} ${latestRelease.videoType.toLowerCase()}`} onClick={(event) => openVideo(event, latestRelease)}><span className="release-art-fallback" aria-hidden="true">{latestRelease.title}</span><ReleaseArtwork src={ytThumb(latestRelease.youtubeId)} alt="" width="1280" height="720" loading="lazy" decoding="async" data-testid="latest-release-artwork" /><span className="play-ring"><Play fill="white" size={22} /></span></a></div><div className="release-copy"><p className="eyebrow">{latestRelease.videoType}</p><h2 data-testid="latest-release-title">{latestRelease.title}</h2><p className="release-meta">{latestRelease.type} <span>/</span> {latestRelease.year}</p><p className="muted-copy">{latestRelease.detail}</p><a className="button button-outline" data-testid="latest-release-listen-button" href={ytWatch(latestRelease.youtubeId)} {...ext}>WATCH ON YOUTUBE <ArrowUpRight size={17} /></a><div className="platform-row"><span>ALSO ON</span><a data-testid="latest-platform-spotify" href={links.spotify} {...ext}>Spotify</a><a data-testid="latest-platform-apple-music" href={latestRelease.appleMusic} {...ext}>Apple Music</a></div></div></div></section>
+
+      <VideoSleeves onPlay={openVideo} />
 
       <section className="discography section-pad motion-section" data-testid="discography-section"><div className="section-head"><div><h2>Music</h2></div><p className="head-note" data-testid="catalogue-count">{releases.length} SELECTED RELEASES <span>/</span> 2021 - 2026</p></div><div className="release-list">
           {releases.slice(0, visibleReleaseCount).map((release, index) =>
@@ -170,7 +169,6 @@ function App() {
         <div className="style-launch-guides"><a href="/style/goggles-sunglasses/"><strong>Goggles &amp; sunglasses</strong><ArrowUpRight size={22} /></a><a href="/style/baggy-lowers/"><strong>Baggy lowers</strong><ArrowUpRight size={22} /></a><a href="/style/looks/"><strong>The look journal</strong><ArrowUpRight size={22} /></a><a href="/style/"><strong>All style guides</strong><ArrowUpRight size={22} /></a></div>
       </section>
 
-      <section className="video-section section-pad motion-section" id="videos" data-testid="videos-section"><div className="section-head"><div><h2>Videos</h2></div><a className="text-button" data-testid="view-all-videos-button" href={links.youtubeVideos} {...ext}>VIEW ALL VIDEOS <ArrowUpRight size={17} /></a></div><div className="video-grid">{featuredVideos.map((item, index) => <a className={`video-card video-${index}`} key={item.youtubeId} href={ytWatch(item.youtubeId)} {...ext} data-testid={`video-card-${index}`} onClick={(event) => openVideo(event, item)}><img loading="lazy" src={thumb(item)} alt={`${item.title} ${(item.videoType || "Official music video").toLowerCase()}`} width="1280" height="720" decoding="async" /><span aria-hidden="true" className="play-ring"><Play fill="white" size={20} /></span><span className="video-overlay"><small>{(item.videoType || "Official music video").toUpperCase()} <span>/</span> {item.year}</small><strong>{item.title}</strong></span></a>)}</div></section>
 
       <section className="about-section section-pad motion-section profile-section" id="about" data-testid="about-section" aria-labelledby="artist-profile-heading">
         <div className="artist-profile-copy">
@@ -237,5 +235,3 @@ function App() {
 }
 
 export default App;
-
-

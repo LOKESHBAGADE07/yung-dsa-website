@@ -68,7 +68,7 @@ assert.equal(parseInt(home.querySelector('[data-testid="catalogue-count"]').text
 for (const title of ["HOOD TALK", "MODUS OPERANDI", "GONI MEIN PAISA", "RADE RAPATE", "YEDA YUNG"]) {
  assert.ok(songTitles.includes(title), "Missing release: " + title);
 }
-const featuredTitles = Array.from(home.querySelectorAll('a[data-testid^="video-card-"] strong'), el => el.textContent);
+const featuredTitles = Array.from(home.querySelectorAll('a[data-testid^="video-card-"] h3'), el => el.textContent);
 assert.deepEqual(featuredTitles, ["HOOD TALK", "FACHADI", "RADE RAPATE"]);
 assert.ok(home.querySelector('a[href="/style/goggles-sunglasses/"]'));
 assert.ok(home.querySelector('a[href="/style/baggy-lowers/"]'));
@@ -187,4 +187,3 @@ async function hydrateCheck(){
 }
 hydrateCheck().catch(error=>{console.error(error);process.exitCode=1;});
 })();
-

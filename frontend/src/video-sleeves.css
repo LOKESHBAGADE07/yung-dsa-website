@@ -1,0 +1,215 @@
+.video-sleeves {
+  --sleeve-gap: clamp(12px, 1.5vw, 24px);
+  background: #131214;
+  color: #f6f1ed;
+  padding: clamp(52px, 7vw, 104px) var(--grid-x);
+}
+.sleeve-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  margin-bottom: clamp(20px, 3.4vw, 40px);
+}
+.sleeve-heading h2 {
+  margin: 0;
+  font: 700 clamp(40px, 6.7vw, 98px)/1 'Unbounded', sans-serif;
+  letter-spacing: -.075em;
+}
+.sleeve-heading a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: #e4deda;
+  font: 500 14px/1.35 'Space Grotesk', sans-serif;
+  text-underline-offset: 4px;
+}
+.sleeve-track {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sleeve-gap);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.sleeve-item {
+  --stock: #992f44;
+  --ink: #ffe6d7;
+  --caption: #f0d4ce;
+  min-width: 0;
+}
+.sleeve-item[data-ink="lime"] { --stock: #d6ed68; --ink: #222c12; --caption: #e0e7c2; }
+.sleeve-item[data-ink="blue"] { --stock: #344caa; --ink: #dfe9ff; --caption: #d3dbf1; }
+.sleeve-card {
+  display: block;
+  color: #1d1b1a;
+  background: var(--caption);
+  text-decoration: none;
+  border-radius: 3px;
+}
+.sleeve-art {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  border-radius: 3px 3px 0 0;
+  border-bottom: 4px solid var(--stock);
+  background-color: var(--stock);
+  container-type: inline-size;
+}
+.sleeve-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sleeve-art img[data-unavailable] { visibility: hidden; }
+.sleeve-print {
+  position: absolute;
+  isolation: isolate;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: end;
+  padding: 7%;
+  overflow: hidden;
+  color: var(--ink);
+  font: 800 clamp(28px, 4.4vw, 72px)/.88 'Unbounded', sans-serif;
+  font-size: 14.1cqw;
+  letter-spacing: -.09em;
+}
+.sleeve-print::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.sleeve-print-word { display: block; }
+/* Record grooves, a folded strip and a series of slashes distinguish the three covers. */
+[data-ink="claret"] .sleeve-print::before {
+  inset: -24% -22% 11% 37%;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle at center, transparent 0 7px, #f8b8b155 8px 9px);
+}
+[data-ink="claret"] .sleeve-print-word { transform: skewX(-8deg); }
+[data-ink="lime"] .sleeve-print { justify-content: center; }
+[data-ink="lime"] .sleeve-print::before {
+  inset: -28% 9% -32% 56%;
+  transform: rotate(26deg);
+  background: linear-gradient(90deg, #25341844 0 52%, #faffb8 52% 100%);
+}
+[data-ink="lime"] .sleeve-print-word:last-child { align-self: end; }
+[data-ink="blue"] .sleeve-print { justify-content: start; }
+[data-ink="blue"] .sleeve-print::before {
+  inset: 49% -5% -15% 10%;
+  transform: skewX(-24deg);
+  background: repeating-linear-gradient(90deg, transparent 0 10%, #99bdff73 10% 15%);
+}
+.sleeve-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(12px, 1.55vw, 24px);
+}
+.sleeve-caption > div { min-width: 0; }
+.sleeve-meta {
+  display: block;
+  margin-bottom: 6px;
+  color: #47443d;
+  font: 600 .75rem/1.4 'Space Grotesk', sans-serif;
+  letter-spacing: .045em;
+}
+.sleeve-caption h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: 700 clamp(1rem, 1.7vw, 1.75rem)/1.1 'Unbounded', sans-serif;
+  letter-spacing: -.055em;
+}
+.sleeve-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #282b26;
+  border-radius: 50%;
+}
+.sleeve-play svg { margin-left: 2px; }
+.sleeve-controls { display: none; }
+.sleeve-card:focus-visible, .sleeve-heading a:focus-visible, .sleeve-controls button:focus-visible {
+  outline: 3px solid #fff4cb;
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sleeve-card:is(:hover, :focus-visible) .sleeve-play { color: #fff; background: #242322; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .sleeve-art img, .sleeve-print { transition: transform 420ms cubic-bezier(.2,.74,.18,1); }
+  .sleeve-art img { transform-origin: right center; }
+  .sleeve-card:is(:hover, :focus-visible) .sleeve-art img { transform: translateX(6%) scale(1.025); }
+  .sleeve-card:is(:hover, :focus-visible) .sleeve-print { transform: scale(1.025); }
+  .sleeve-play { transition: color 180ms, background-color 180ms; }
+}
+@media (max-width: 800px) {
+  .sleeve-track {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(85%, 32rem);
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: #6d676c transparent;
+    padding: 6px;
+    margin: -6px;
+  }
+  .sleeve-item { scroll-snap-align: start; }
+  .sleeve-item:last-child { scroll-snap-align: end; }
+  .sleeve-art { aspect-ratio: 16 / 10; }
+  .sleeve-caption { padding: 15px; }
+  .sleeve-caption h3 { font-size: clamp(1rem, 4.5vw, 1.55rem); }
+  html[data-js] .sleeve-controls:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .sleeve-controls button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #767176;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+  .sleeve-controls button:disabled { color: #8d898c; border-color: #504c50; cursor: default; }
+  .sleeve-position {
+    margin: 0;
+    margin-right: auto;
+    order: -1;
+    font: 500 .875rem/1.35 'Space Grotesk', sans-serif;
+    color: #d4ced1;
+    font-variant-numeric: tabular-nums;
+  }
+}
+@media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
+  .sleeve-track { scroll-behavior: smooth; }
+}
+@media print {
+  .sleeve-track { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); overflow: visible; }
+  .video-sleeves .sleeve-controls { display: none; }
+}

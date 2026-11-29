@@ -9,6 +9,8 @@ ARCHIVE = "details.catalogue-archive"
 HOOD_TALK_VIDEO = "D72IGt5CYl4"
 HOOD_TALK_URL = f"https://www.youtube.com/watch?v={HOOD_TALK_VIDEO}"
 ARTIST_GUIDES = ("/bigg-boss-20/", "/press-kit.html")
+VIDEO_SLEEVES = "#videos #video-sleeves-track"
+FEATURED_IDS = (HOOD_TALK_VIDEO, "XbG9xca0Qvo", "ZMQBrlntZEM")
 
 # Check opacity on ancestors too. Playwright considers a fully transparent element visible.
 READABLE = """selector => {
@@ -106,6 +108,8 @@ def check_phone_motion(browser, base):
                 assert page.evaluate(READABLE, ".hero-title"), "Reduced-motion title is obscured"
             for name in ("hero-listen-button", "hero-style-button"):
                 page.get_by_test_id(name).click(trial=True)
+            if not reduced:
+                check_video_sleeves(page, 390)
             if reduced:
                 play = page.get_by_test_id("hero-listen-button")
                 expect(play).to_have_attribute("href", HOOD_TALK_URL)
@@ -186,6 +190,9 @@ def check_prerender(browser, base):
         expect(archive.locator(RELEASES).last).to_be_visible()
         expect(root.get_by_test_id("hero-listen-button")).to_have_attribute("href", HOOD_TALK_URL)
         expect(root.get_by_test_id("hero-style-button")).to_have_attribute("href", "/style/fit-check/")
+        for index, video_id in enumerate(FEATURED_IDS):
+            link = root.locator(VIDEO_SLEEVES).get_by_test_id(f"video-card-{index}")
+            expect(link).to_have_attribute("href", f"https://www.youtube.com/watch?v={video_id}")
         for href in ARTIST_GUIDES:
             link = root.locator(f'#main-navigation a[href="{href}"]')
             expect(link).to_have_count(1)
@@ -204,6 +211,64 @@ def check_width(page):
         "() => [document.documentElement.clientWidth, document.documentElement.scrollWidth]"
     )
     assert content <= width, f"{page.url} extends {content - width}px beyond the {width}px viewport"
+
+
+def check_video_sleeves(page, width):
+    gallery = page.locator("section#videos.video-sleeves")
+    track = gallery.locator("#video-sleeves-track")
+    cards = track.locator("a.sleeve-card")
+    controls = gallery.locator(".sleeve-controls")
+    track.scroll_into_view_if_needed()
+    expect(cards).to_have_count(len(FEATURED_IDS))
+    expect(page.locator('iframe[src*="youtube"]')).to_have_count(0)
+    if width >= 900:
+        assert track.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        expect(controls).to_be_hidden()
+        return
+
+    previous = controls.get_by_role("button", name="Previous video")
+    following = controls.get_by_role("button", name="Next video")
+    expect(previous).to_be_disabled()
+    expect(following).to_be_enabled()
+    assert track.evaluate("el => ['x', 'inline'].includes(getComputedStyle(el).scrollSnapType.split(' ')[0])")
+
+    # A sleeve must actually come into frame; button state alone cannot establish that.
+    def wait_for_card(index):
+        page.wait_for_function("""index => {
+            const track = document.querySelector('#video-sleeves-track');
+            const card = track.querySelectorAll('a.sleeve-card')[index].getBoundingClientRect();
+            const bounds = track.getBoundingClientRect();
+            return card.left >= bounds.left - 2 && card.right <= bounds.right + 2;
+        }""", arg=index)
+
+    wait_for_card(0)
+    following.click()
+    wait_for_card(1)
+    expect(previous).to_be_enabled()
+    expect(following).to_be_enabled()
+    # Move the native scroller independently, as when a fan swipes to the last card.
+    track.evaluate("el => el.scrollTo({left: el.scrollWidth, behavior: 'instant'})")
+    wait_for_card(2)
+    expect(following).to_be_disabled()
+    previous.click()
+    wait_for_card(1)
+    expect(following).to_be_enabled()
+
+    card = cards.nth(1)
+    expect(page.locator('iframe[src*="youtube"]')).to_have_count(0)
+    card.press("Enter")
+    dialog = page.get_by_role("dialog", name="FACHADI")
+    expect(dialog).to_be_visible()
+    watch_url = f"https://www.youtube.com/watch?v={FEATURED_IDS[1]}"
+    expect(dialog.get_by_test_id("video-modal-youtube-link")).to_have_attribute("href", watch_url)
+    player = urlsplit(dialog.locator("iframe").get_attribute("src"))
+    assert (player.netloc, player.path) == ("www.youtube-nocookie.com", f"/embed/{FEATURED_IDS[1]}")
+    page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0)
+    expect(card).to_be_focused()
+    previous.click()
+    wait_for_card(0)
+    expect(previous).to_be_disabled()
 
 
 def check_homepages(browser, base, out):
@@ -267,6 +332,12 @@ def check_homepages(browser, base, out):
                 for row in rows.all():
                     expect(row).to_be_visible()
 
+            if width <= 390 or width >= 900:
+                page.route("https://www.youtube-nocookie.com/embed/**",
+                           lambda route: route.fulfill(content_type="text/html", body="<title>Player fixture</title>"))
+                check_video_sleeves(page, width)
+            if width in (390, 1440):
+                page.locator("#videos").screenshot(path=out / f"video-sleeves-{width}.png")
             main.locator('a[href="/style/fit-check/"]:visible').first.click()
             expect(page.locator("[data-builder]")).to_be_visible()
             assert urlsplit(page.url).path == "/style/fit-check/"

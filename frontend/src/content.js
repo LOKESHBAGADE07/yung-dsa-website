@@ -35,11 +35,11 @@ export const latestRelease = {
 
 // Selected releases and collaborations with official playback links, newest first.
 export const releases = [
-  { title: latestRelease.title, year: latestRelease.year, note: "20 Nov · Prod. Starboibeatz", videoType: latestRelease.videoType, youtubeId: latestRelease.youtubeId, featured: true },
+  { title: latestRelease.title, year: latestRelease.year, note: "20 Nov · Prod. Starboibeatz", videoType: latestRelease.videoType, youtubeId: latestRelease.youtubeId, sleeveInk: "claret", featured: true },
   { title: "MODUS OPERANDI", year: "2026", note: "One of a Kind · With Yung Sammy · Arranged by Wamp", videoType: "Official audio", youtubeId: "1CINF9mbPtU" },
-  { title: "FACHADI", year: "2026", note: "Prod. Cosmo Drop", youtubeId: "XbG9xca0Qvo", featured: true },
+  { title: "FACHADI", year: "2026", note: "Prod. Cosmo Drop", youtubeId: "XbG9xca0Qvo", sleeveInk: "lime", featured: true },
   { title: "GONI MEIN PAISA", year: "2026", note: "7 Apr · Toaster soundtrack · Rap by Yung DSA, music by Aman Pant", videoType: "Official lyric video", youtubeId: "0fb4zmzR2JA" },
-  { title: "RADE RAPATE", year: "2026", note: "6 Mar · Gully Gang Records / Prod. Starboibeatz", youtubeId: "ZMQBrlntZEM", featured: true },
+  { title: "RADE RAPATE", year: "2026", note: "6 Mar · Gully Gang Records / Prod. Starboibeatz", youtubeId: "ZMQBrlntZEM", sleeveInk: "blue", featured: true },
   { title: "MAAF KAR", year: "2025", note: "Sony Music India / Prod. Cosmo Drop", youtubeId: "plK0mRQEluI" },
   { title: "CHALA KALTI", year: "2025", note: "Prod. Yeardown", youtubeId: "dkbu2RVP190" },
   { title: "YEDA YUNG", year: "2024", note: "Gully Gang Records / Prod. YD", youtubeId: "Ym4ti89tItw", thumbQuality: "hqdefault" },
@@ -68,6 +68,3 @@ export const platforms = [
   { name: "Spotify", url: links.spotify },
   { name: "Apple Music", url: links.appleMusic },
 ];
-
-
-
