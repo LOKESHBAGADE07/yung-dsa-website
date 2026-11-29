@@ -1,3 +1,27 @@
+/* The title doubles as cover art when a visitor blocks external thumbnails. */
+.release-feature .art-play {
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #361420;
+}
+.release-art-fallback {
+  position: absolute;
+  inset: auto 5% 7%;
+  font: 700 clamp(24px, 5vw, 54px)/.95 'Unbounded', sans-serif;
+  color: #f2deda;
+  letter-spacing: -.065em;
+}
+.release-feature .art-play > img {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.release-feature .art-play > .play-ring { z-index: 1; }
+.release-feature .art-play > img[data-unavailable] { visibility: hidden; }
+
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (view-timeline-name: --release-art) and (animation-timeline: --release-art) {
     .release-feature .art-play {

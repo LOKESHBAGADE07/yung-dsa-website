@@ -69,7 +69,9 @@ def check_privacy(browser, base, signal=None):
 
 def check_guide_journey(page, base, events):
     page.goto(base, wait_until="domcontentloaded")
-    page.get_by_role("link", name="See the company and clothing credits").click()
+    company_question = page.locator(".artist-faq-list details").filter(has_text="Does Yung DSA own a clothing brand or company?")
+    company_question.locator("summary").click()
+    company_question.get_by_role("link", name="See the company and clothing credits").click()
     expect(page.get_by_role("heading", level=1)).to_have_text("Does Yung DSA own a company or clothing brand?")
     expect(page.locator("#company table")).to_contain_text("Bank of Brokes")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -261,3 +263,4 @@ if __name__ == "__main__":
                 run(f"http://127.0.0.1:{server.server_port}", out, False)
             finally:
                 server.shutdown()
+

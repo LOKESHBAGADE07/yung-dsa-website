@@ -93,6 +93,8 @@ def check_phone_motion(browser, base):
                 route.fulfill(content_type="text/html", body="<title>Video fixture</title>")
             page.route("https://www.youtube-nocookie.com/embed/**", serve_player)
             page.route("https://www.youtube.com/embed/**", serve_player)
+            if reduced:
+                page.route(f"**/vi/{HOOD_TALK_VIDEO}/maxresdefault.jpg", lambda route: route.abort())
             page.goto(base, wait_until="domcontentloaded")
             expect(page.locator("html[data-js]")).to_be_attached()
             check_reading_progress(page, reduced)
@@ -121,6 +123,11 @@ def check_phone_motion(browser, base):
                 page.keyboard.press("Escape")
                 expect(dialog).to_have_count(0)
                 expect(play).to_be_focused()
+                cover = page.locator(".release-feature .art-play")
+                cover.scroll_into_view_if_needed()
+                expect(cover.locator("img")).to_be_hidden()
+                expect(cover.locator(".release-art-fallback")).to_have_text("HOOD TALK")
+                cover.click(trial=True)
 
             # Make a new document request with the fragment, as a fan following a shared link would.
             page.goto("about:blank")
