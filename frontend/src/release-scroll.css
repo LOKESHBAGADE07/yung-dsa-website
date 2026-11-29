@@ -6,7 +6,10 @@
     }
 
     .release-feature .art-play > img {
-      animation: release-photo-drift 1s linear both;
+      animation-name: release-photo-drift;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: --release-art;
     }
   }

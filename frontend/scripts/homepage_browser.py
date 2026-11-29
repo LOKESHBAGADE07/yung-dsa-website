@@ -43,6 +43,7 @@ def check_reading_progress(page, reduced):
         if indicator.is_visible():
             assert not motion_is_declared(page, ".reading-progress, .reading-progress span")
         assert not motion_is_declared(page, ".hero-media img")
+        expect(page.locator(".release-feature .art-play img")).to_have_css("animation-name", "none")
         return
     if not page.evaluate("CSS.supports('animation-timeline', 'scroll(root block)')"):
         return
@@ -61,7 +62,8 @@ def check_reading_progress(page, reduced):
         return {
             position: window.scrollY,
             transform: getComputedStyle(fill).transform,
-            hero: getComputedStyle(document.querySelector('.hero-media img')).transform
+            hero: getComputedStyle(document.querySelector('.hero-media img')).transform,
+            release: getComputedStyle(document.querySelector('.release-feature .art-play img')).transform
         };
     }"""
     top = fill.evaluate(sample, 0)
@@ -70,6 +72,7 @@ def check_reading_progress(page, reduced):
             hero.clientHeight / 2 / (document.scrollingElement.scrollHeight - innerHeight)""")
         during_exit = fill.evaluate(sample, halfway_through_hero)
         assert during_exit["hero"] != top["hero"], "Hero image did not move as the frame left view"
+        assert during_exit["release"] != top["release"], "Release artwork did not follow the scroll"
     middle = fill.evaluate(sample, 0.5)
     back = fill.evaluate(sample, 0)
     assert top["position"] == back["position"] == 0 < middle["position"]
@@ -154,6 +157,7 @@ def save_motion_preview(browser, base, out):
             const {delay, duration} = frame.effect.getComputedTiming();
             const captureTime = delay + duration / 2;
             for (const animation of animations) {
+                if (animation.timeline !== document.timeline) continue;
                 animation.pause();
                 animation.currentTime = captureTime;
             }

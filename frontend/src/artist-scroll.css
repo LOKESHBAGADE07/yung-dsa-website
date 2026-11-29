@@ -56,14 +56,20 @@
       height: 100%;
       background: #ff526f;
       transform-origin: left center;
-      animation: artist-reading-distance auto linear both;
+      animation-name: artist-reading-distance;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(root block);
     }
   }
   @supports (animation-timeline: view()) and (animation-range: exit 0% exit 100%) {
     .hero { view-timeline: --artist-cover block; view-timeline-inset: 0; }
     .hero-media img {
-      animation: artist-cover-depth auto linear both;
+      animation-name: artist-cover-depth;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: --artist-cover;
       animation-range: exit 0% exit 100%;
     }
