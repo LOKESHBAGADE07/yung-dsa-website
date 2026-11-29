@@ -1,0 +1,93 @@
+.profile-section {
+  align-items: start;
+  grid-template-columns: minmax(0, 1.5fr) minmax(15rem, .7fr);
+  gap: clamp(32px, 8vw, 128px);
+  padding-block: clamp(48px, 8vw, 112px);
+  border-top: 1px solid var(--line);
+}
+.profile-section h2, .fan-reference h2 {
+  margin: 0 0 22px;
+  font: 600 clamp(28px, 3.4vw, 48px)/1.12 'Unbounded', sans-serif;
+  letter-spacing: -.06em;
+}
+.artist-profile-copy > p {
+  max-width: 58ch;
+  margin: 0;
+  color: #cbc9ca;
+  font-size: clamp(16px, 1.5vw, 20px);
+  line-height: 1.65;
+}
+.artist-profile-copy em { color: var(--white); }
+.profile-reading { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 12px; }
+.profile-reading a, .artist-official a, .reference-leads a,
+.reference-directory a, .site-colophon summary, .fan-reference summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.profile-reading a, .site-colophon a { text-underline-offset: .22em; }
+.profile-reading a { font-size: 14px; text-decoration: underline; }
+.profile-outlet { text-transform: capitalize; }
+.artist-official { padding-left: clamp(20px, 3vw, 44px); border-left: 1px solid var(--line); }
+.artist-official h3 { margin: 0; font-size: 20px; font-weight: 600; }
+.artist-official p { margin: 8px 0 12px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.artist-official ul { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; list-style: none; }
+.artist-official a { font-size: 14px; }
+.artist-official a:hover, .reference-leads a:hover, .reference-directory a:hover { text-decoration: underline; }
+
+.fan-reference {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(36px, 8vw, 128px);
+  padding-block: clamp(48px, 6vw, 88px);
+  background: #efede7;
+  color: #201f1d;
+}
+.fan-reference h2 { font-size: clamp(26px, 2.7vw, 39px); }
+.reference-leads a, .reference-directory, .fan-reference .artist-faq-list article {
+  border: 0;
+  border-top: 1px solid #c3bfb5;
+}
+.reference-leads a, .fan-reference summary { justify-content: space-between; padding-block: 13px; }
+.fan-reference summary, .site-colophon summary { cursor: pointer; list-style: none; }
+.fan-reference summary::-webkit-details-marker, .site-colophon summary::-webkit-details-marker { display: none; }
+.fan-reference svg, .site-colophon svg, .artist-official svg, .profile-reading svg { flex-shrink: 0; }
+.fan-reference details[open] > summary svg, .site-colophon details[open] > summary svg { transform: rotate(180deg); }
+.reference-directory > summary { font-size: 14px; }
+.reference-directory nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; padding-bottom: 12px; }
+.reference-directory a { font-size: 14px; text-decoration: underline; text-underline-offset: .22em; }
+.fan-reference .artist-faq-list article { padding: 0; }
+.fan-reference .artist-faq-list h3 { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0; width: 100%; font-size: 16px; font-weight: 550; line-height: 1.45; }
+.fan-reference .artist-faq-list p { margin: 0; font-size: 15px; line-height: 1.6; color: #45413c; }
+.reference-answer { padding: 0 0 10px; }
+.fan-reference .faq-links { margin-top: 3px; gap: 0 16px; }
+.fan-reference :is(summary, a):focus-visible { outline: 2px solid #793047; outline-offset: 3px; }
+
+.site-colophon {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px 40px;
+  padding: 32px var(--grid-x);
+  color: #d4d1ce;
+  font-size: 14px;
+}
+.site-colophon p { margin: 0; line-height: 1.65; }
+.site-colophon a { text-decoration: underline; }
+.colophon-links { display: flex; gap: 0 24px; align-items: baseline; flex-wrap: wrap; }
+.colophon-links > a { display: inline-flex; align-items: center; min-height: 44px; }
+.colophon-directory nav { display: grid; gap: 0 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.colophon-directory nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.site-colophon summary:focus-visible { outline: 2px solid #f2d8de; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .profile-section, .fan-reference { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .artist-official { padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+  .artist-official ul { display: flex; flex-wrap: wrap; gap: 0 18px; }
+  .site-colophon { display: block; padding-block: 24px; }
+  .colophon-links { margin-top: 8px; }
+  .colophon-directory[open] { flex-basis: 100%; }
+}
+@media (max-width: 400px) {
+  .reference-directory nav { grid-template-columns: 1fr; }
+}

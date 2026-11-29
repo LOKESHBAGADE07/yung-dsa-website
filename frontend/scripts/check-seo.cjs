@@ -103,6 +103,13 @@ const hero=home.querySelector('[data-testid="hero-image"]');
 const heroPreloads=Array.from(home.querySelectorAll('link[rel="preload"][as="image"]')).filter(link=>link.getAttribute("imagesrcset")===hero.getAttribute("srcset"));
 assert.equal(heroPreloads.length,1,"One matching hero image preload");
 assert.ok(home.head.contains(heroPreloads[0]),"Discover the responsive hero in the document head");
+const viewport = home.head.querySelector('meta[name="viewport"]');
+for (const preload of home.head.querySelectorAll('link[as="image"][media]')) {
+ assert.ok(viewport && (viewport.compareDocumentPosition(preload) & 4), "Parse viewport before choosing hero artwork");
+}
+for (const image of home.querySelectorAll(".release-row .row-thumb")) {
+ assert.ok(image.src.endsWith("/mqdefault.jpg"), "Use row-sized artwork in the release catalogue");
+}
 const faces=read("fonts/site.css");
 for(const match of faces.matchAll(/url\(\.\/files\/([^)]*)\)/g)){
  const font=fs.readFileSync(path.join(output,"fonts/files",match[1]));

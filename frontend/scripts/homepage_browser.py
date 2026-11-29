@@ -6,6 +6,9 @@ from playwright.sync_api import expect
 
 RELEASES = 'a[data-testid^="release-card-"]'
 ARCHIVE = "details.catalogue-archive"
+HOOD_TALK_VIDEO = "D72IGt5CYl4"
+HOOD_TALK_URL = f"https://www.youtube.com/watch?v={HOOD_TALK_VIDEO}"
+ARTIST_GUIDES = ("/bigg-boss-20/", "/press-kit.html")
 
 # Check opacity on ancestors too. Playwright considers a fully transparent element visible.
 READABLE = """selector => {
@@ -32,6 +35,48 @@ def motion_is_declared(page, selector):
     )""")
 
 
+def check_reading_progress(page, reduced):
+    indicator = page.locator(".reading-progress")
+    expect(indicator).to_have_attribute("aria-hidden", "true")
+    page.get_by_test_id("mobile-menu-button").click(trial=True)
+    if reduced:
+        if indicator.is_visible():
+            assert not motion_is_declared(page, ".reading-progress, .reading-progress span")
+        assert not motion_is_declared(page, ".hero-media img")
+        return
+    if not page.evaluate("CSS.supports('animation-timeline', 'scroll(root block)')"):
+        return
+
+    expect(indicator).to_be_visible()
+    expect(indicator).to_have_css("pointer-events", "none")
+    fill = indicator.locator("span")
+    expect(fill).to_have_css("pointer-events", "none")
+    # Sample the CSS timeline after the browser has applied the scroll and animated styles.
+    sample = """async (fill, fraction) => {
+        const scroller = document.scrollingElement;
+        const range = scroller.scrollHeight - scroller.clientHeight;
+        if (range <= 0) throw new Error('Homepage has no scroll range');
+        window.scrollTo({top: range * fraction, behavior: 'instant'});
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return {
+            position: window.scrollY,
+            transform: getComputedStyle(fill).transform,
+            hero: getComputedStyle(document.querySelector('.hero-media img')).transform
+        };
+    }"""
+    top = fill.evaluate(sample, 0)
+    if page.evaluate("CSS.supports('view-timeline-name', '--hero')"):
+        halfway_through_hero = page.locator("#home").evaluate("""hero =>
+            hero.clientHeight / 2 / (document.scrollingElement.scrollHeight - innerHeight)""")
+        during_exit = fill.evaluate(sample, halfway_through_hero)
+        assert during_exit["hero"] != top["hero"], "Hero image did not move as the frame left view"
+    middle = fill.evaluate(sample, 0.5)
+    back = fill.evaluate(sample, 0)
+    assert top["position"] == back["position"] == 0 < middle["position"]
+    assert middle["transform"] != top["transform"], "Progress indicator did not follow the scroll"
+    assert back["transform"] == top["transform"], "Progress indicator did not return to its initial state"
+
+
 def check_phone_motion(browser, base):
     hero = ".hero-motion-frame, .hero-motion-frame *, .hero-title, .hero-title *"
     for reduced in (False, True):
@@ -39,8 +84,15 @@ def check_phone_motion(browser, base):
         with browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True,
                                  reduced_motion=preference) as context:
             page = context.new_page()
+            player_requests = []
+            def serve_player(route):
+                player_requests.append(route.request.url)
+                route.fulfill(content_type="text/html", body="<title>Video fixture</title>")
+            page.route("https://www.youtube-nocookie.com/embed/**", serve_player)
+            page.route("https://www.youtube.com/embed/**", serve_player)
             page.goto(base, wait_until="domcontentloaded")
             expect(page.locator("html[data-js]")).to_be_attached()
+            check_reading_progress(page, reduced)
             frame = page.locator(".hero-motion-frame")
             expect(frame).to_have_attribute("aria-hidden", "true")
             expect(frame).to_have_css("pointer-events", "none")
@@ -49,6 +101,23 @@ def check_phone_motion(browser, base):
                 assert page.evaluate(READABLE, ".hero-title"), "Reduced-motion title is obscured"
             for name in ("hero-listen-button", "hero-style-button"):
                 page.get_by_test_id(name).click(trial=True)
+            if reduced:
+                play = page.get_by_test_id("hero-listen-button")
+                expect(play).to_have_attribute("href", HOOD_TALK_URL)
+                expect(page.locator('iframe[src*="youtube"]')).to_have_count(0)
+                assert not player_requests, "A YouTube player loaded before a fan chose to play"
+                play.press("Enter")
+                dialog = page.get_by_role("dialog", name="HOOD TALK")
+                expect(dialog).to_be_visible()
+                player = dialog.get_by_test_id("video-modal-player")
+                player_url = urlsplit(player.get_attribute("src"))
+                assert (player_url.scheme, player_url.netloc, player_url.path) == (
+                    "https", "www.youtube-nocookie.com", f"/embed/{HOOD_TALK_VIDEO}"
+                )
+                expect(dialog.get_by_test_id("video-modal-youtube-link")).to_have_attribute("href", HOOD_TALK_URL)
+                page.keyboard.press("Escape")
+                expect(dialog).to_have_count(0)
+                expect(play).to_be_focused()
 
             # Make a new document request with the fragment, as a fan following a shared link would.
             page.goto("about:blank")
@@ -104,8 +173,12 @@ def check_prerender(browser, base):
         archive = root.locator(ARCHIVE)
         assert archive.evaluate("element => element.open"), "Archive should start open before hydration"
         expect(archive.locator(RELEASES).last).to_be_visible()
-        for href in ("/bigg-boss-20/", "/press-kit.html"):
-            expect(root.locator(f'.hero-foot a[href="{href}"]')).to_have_count(1)
+        expect(root.get_by_test_id("hero-listen-button")).to_have_attribute("href", HOOD_TALK_URL)
+        expect(root.get_by_test_id("hero-style-button")).to_have_attribute("href", "/style/fit-check/")
+        for href in ARTIST_GUIDES:
+            link = root.locator(f'#main-navigation a[href="{href}"]')
+            expect(link).to_have_count(1)
+            expect(link).to_be_visible()
         root.locator("#about h2").scroll_into_view_if_needed()
         page.wait_for_function(READABLE, arg="#about h2")
         fragments = root.locator('#main-navigation a[href^="#"]').evaluate_all(
@@ -155,6 +228,10 @@ def check_homepages(browser, base, out):
                 expect(menu).to_have_attribute("aria-expanded", "false")
                 expect(menu).to_be_focused()
                 menu.press("Enter")
+            for href in ARTIST_GUIDES:
+                link = nav.locator(f'a[href="{href}"]')
+                expect(link).to_have_count(1)
+                expect(link).to_be_visible()
             music.press("Enter")
             expect(page).to_have_url(base + "/#music")
             expect(main.locator("#music")).to_be_in_viewport()

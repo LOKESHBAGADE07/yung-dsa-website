@@ -40,8 +40,10 @@ function prerender(){
  const rendered=renderHome().replace(/<link\b[^>]*\brel="preload"[^>]*>/gi,tag=>tag.includes(heroSmall)?'':tag);
  if(!rendered.includes('href="/style/"')||!rendered.includes('data-testid="artist-bio"'))throw new Error("Homepage render is missing core content.");
  const portraitHint='<link rel="preload" as="image" media="(max-width: 600px)" href="'+heroPortrait+'" fetchpriority="high">';
- const headHint=portraitHint+'<link rel="preconnect" href="'+new URL(hero).origin+'"><link rel="preload" as="image" media="(width > 600px)" href="'+hero+'" imagesrcset="'+heroSmall+' 320w, '+hero+' 1280w" imagesizes="100vw" fetchpriority="high">';
- const withHint=html.replace(/<meta charset="utf-8"\s*\/?>/i,tag=>tag+headHint);
+ const headHint=portraitHint+'<link rel="preload" as="image" media="(width > 600px)" href="'+hero+'" imagesrcset="'+heroSmall+' 320w, '+hero+' 1280w" imagesizes="100vw" fetchpriority="high">';
+ // Evaluate image media queries after the browser knows the device viewport.
+ const withHint=html.replace(/<meta\b[^>]*\bname="viewport"[^>]*>/i,tag=>tag+headHint);
+ if (withHint === html) throw new Error("Viewport metadata is required before hero image preloads.");
  fs.writeFileSync(output,withHint.replace(marker,()=>'<div id="root" data-prerendered="true">'+rendered+"</div>"));
  console.log("Prerendered the actual homepage React tree into the built HTML.");
 }
