@@ -1,0 +1,30 @@
+name: Notify Bing of published sitemap changes
+on:
+  push:
+    branches: [main]
+    paths:
+      - frontend/public/sitemap.xml
+      - .github/workflows/indexnow.yml
+  workflow_dispatch:
+    inputs:
+      page:
+        description: Updated canonical URL from the production sitemap
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  notify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Send published changes to IndexNow
+        env:
+          PREVIOUS_COMMIT: ${{ github.event.before }}
+          REQUESTED_PAGE: ${{ inputs.page }}
+        run: python3 frontend/scripts/notify-indexnow.py
