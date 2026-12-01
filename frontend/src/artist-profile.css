@@ -91,3 +91,23 @@
 @media (max-width: 400px) {
   .reference-directory nav { grid-template-columns: 1fr; }
 }
+
+.episode-update { padding-inline: var(--grid-x); background: #191518; }
+.episode-update a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px 24px;
+  min-height: 64px;
+  padding-block: 14px;
+  color: #f2ebe5;
+  text-decoration: none;
+}
+.episode-context { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; font-weight: 600; }
+.episode-context time { color: #c4b5b8; font: 400 .8rem/1.4 'Space Grotesk', sans-serif; white-space: nowrap; }
+.episode-update strong { font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.35; }
+.episode-update a:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 760px) {
+  .episode-update a { grid-template-columns: 1fr auto; gap: 4px 14px; }
+  .episode-context { grid-column: 1 / -1; font-size: .85rem; }
+}

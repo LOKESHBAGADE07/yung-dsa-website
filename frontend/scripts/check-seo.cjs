@@ -29,6 +29,17 @@ for(const p of pages){
  assert.ok(desc && !descriptions.has(desc),"Missing or duplicate description: "+p.path);descriptions.add(desc);
  assert.equal(doc.querySelectorAll('link[rel="canonical"]').length,1);
  assert.equal(doc.querySelector('link[rel="canonical"]').href,"https://yungdsa.com"+p.path);
+ const preview=name=>doc.querySelectorAll('meta[property="'+name+'"],meta[name="'+name+'"]');
+ for(const name of ["og:image","twitter:image","og:image:alt","twitter:image:alt","twitter:card"]) assert.equal(preview(name).length,1,p.path+" social tag "+name);
+ const card = new URL(preview("og:image")[0].content);
+ assert.equal(card.origin,"https://yungdsa.com");
+ assert.equal(preview("twitter:image")[0].content,card.href);
+ assert.ok(preview("og:image:alt")[0].content.trim());
+ assert.equal(preview("twitter:image:alt")[0].content,preview("og:image:alt")[0].content);
+ assert.equal(preview("twitter:card")[0].content,"summary_large_image");
+ const png=fs.readFileSync(path.join(output,card.pathname));
+ assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+ assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630]);
  assert.ok(!doc.querySelector('meta[name="keywords"]'));
  assert.ok(!doc.querySelector('meta[name="robots"][content*="noindex"]'));
  for(const script of doc.querySelectorAll('script[type="application/ld+json"]')){
@@ -46,6 +57,10 @@ for(const p of pages){
    if(!target && url.pathname==="/wallpapers/assets/pune-06-fan-wallpaper.png"){
     assert.ok(link.hasAttribute("download"),"Wallpaper links must offer a download");
     assert.ok(fs.existsSync(path.join(output,url.pathname)),"Download asset is missing");
+    continue;
+   }
+   if(!target && url.pathname==="/bigg-boss-20/feed.xml"){
+    assert.ok(fs.existsSync(path.join(output,"bigg-boss-20/feed.xml")),"Episode feed asset is missing");
     continue;
    }
    assert.ok(target,"Internal page is missing: "+link.href);
@@ -75,6 +90,18 @@ assert.ok(home.querySelector('a[href="/style/baggy-lowers/"]'));
 assert.ok(home.querySelector('a[href="https://www.linkedin.com/in/lokeshbagade/"]'));
 assert.ok(!home.querySelector("noscript h1"));
 const editorial=require('../src/editorial.json');
+const bb = docs.get("/bigg-boss-20/");
+const feedUrl = "https://yungdsa.com/bigg-boss-20/feed.xml";
+for (const doc of [home, bb]) assert.equal(doc.querySelector('link[rel="alternate"][type="application/rss+xml"]')?.href, feedUrl);
+const feed = new JSDOM(read("bigg-boss-20/feed.xml"), {contentType:"text/xml"}).window.document;
+assert.equal(feed.querySelectorAll("channel > item").length, editorial.biggBossUpdates.length);
+assert.equal(home.querySelector(".episode-update strong").textContent, editorial.biggBossUpdates[0].headline);
+for (const [i, item] of Array.from(feed.querySelectorAll("channel > item")).entries()) {
+ const update = editorial.biggBossUpdates[i];
+ assert.equal(item.querySelector("guid").textContent, "https://yungdsa.com/bigg-boss-20/#" + update.id);
+ assert.equal(item.querySelector("title").textContent, update.headline);
+ assert.ok(bb.getElementById(update.id));
+}
 assert.equal(home.title,editorial.homeTitle);
 assert.equal(home.querySelector('meta[name="description"]').content,editorial.homeDescription);
 for (const faq of editorial.homeFaq) {

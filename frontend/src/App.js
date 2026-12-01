@@ -22,6 +22,10 @@ const ext = { target: "_blank", rel: "noopener noreferrer" };
 
 const compactViewport = "(max-width: 900px)";
 const visibleReleaseCount = 4;
+const latestEpisode = editorial.biggBossUpdates[0];
+const episodeDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+}).format(new Date(latestEpisode.date + "T00:00:00Z"));
 
 function ReleaseRow({ release, index, onPlay }) {
   return <a className="release-row" href={ytWatch(release.youtubeId)} {...ext}
@@ -149,6 +153,13 @@ function App() {
         <aside className="concept-notice" aria-label="Website disclosure" data-testid="concept-disclosure">Independent fan guide by <a href="https://www.linkedin.com/in/lokeshbagade/" {...ext}>Lokesh Bagade</a>. Not affiliated with or endorsed by Yung DSA or his team.</aside>
       </section>
 
+      <aside className="episode-update" aria-label="Latest Bigg Boss 20 coverage">
+        <a href={`/bigg-boss-20/#${latestEpisode.id}`}>
+          <span className="episode-context">Bigg Boss 20 <time dateTime={latestEpisode.date}>{episodeDate}</time></span>
+          <strong>{latestEpisode.headline}</strong><ArrowUpRight size={18} aria-hidden="true" />
+        </a>
+      </aside>
+
       <section className="release-feature section-pad motion-section" id="music" data-testid="latest-release-section"><div className="release-grid"><div className="release-art-wrap"><a className="art-play" href={ytWatch(latestRelease.youtubeId)} {...ext} data-testid="latest-release-play-button" aria-label={`Watch ${latestRelease.title} ${latestRelease.videoType.toLowerCase()}`} onClick={(event) => openVideo(event, latestRelease)}><span className="release-art-fallback" aria-hidden="true">{latestRelease.title}</span><ReleaseArtwork src={ytThumb(latestRelease.youtubeId)} alt="" width="1280" height="720" loading="lazy" decoding="async" data-testid="latest-release-artwork" /><span className="play-ring"><Play fill="white" size={22} /></span></a></div><div className="release-copy"><p className="eyebrow">{latestRelease.videoType}</p><h2 data-testid="latest-release-title">{latestRelease.title}</h2><p className="release-meta">{latestRelease.type} <span>/</span> {latestRelease.year}</p><p className="muted-copy">{latestRelease.detail}</p><a className="button button-outline" data-testid="latest-release-listen-button" href={ytWatch(latestRelease.youtubeId)} {...ext}>WATCH ON YOUTUBE <ArrowUpRight size={17} /></a><div className="platform-row"><span>ALSO ON</span><a data-testid="latest-platform-spotify" href={links.spotify} {...ext}>Spotify</a><a data-testid="latest-platform-apple-music" href={latestRelease.appleMusic} {...ext}>Apple Music</a></div></div></div></section>
 
       <VideoSleeves onPlay={openVideo} />
@@ -192,13 +203,13 @@ function App() {
         <div className="reference-guides">
           <h2 id="reader-guides-title">Fan guides</h2>
           <nav className="reference-leads" aria-label="Featured guides">
-            <a href="/bigg-boss-20/">Bigg Boss 20 timeline <ArrowUpRight size={17} aria-hidden="true" /></a>
+            <a href="/wallpapers/">Artist photos &amp; fan wallpaper <ArrowUpRight size={17} aria-hidden="true" /></a>
             <a href="/style/hoodies-brand/">Company &amp; clothing credits <ArrowUpRight size={17} aria-hidden="true" /></a>
             <a href="/slang-guide/">Pune slang &amp; song meanings <ArrowUpRight size={17} aria-hidden="true" /></a>
           </nav>
           <details className="reference-directory">
             <summary>More guides <ChevronDown aria-hidden="true" size={17} /></summary>
-            <nav aria-label="More guides">{editorial.guides.filter(guide => !["/", "/bigg-boss-20/", "/style/hoodies-brand/", "/slang-guide/"].includes(guide.path)).map(guide => <a key={guide.path} href={guide.path}>{guide.label}</a>)}</nav>
+            <nav aria-label="More guides">{editorial.guides.filter(guide => !["/", "/wallpapers/", "/style/hoodies-brand/", "/slang-guide/"].includes(guide.path)).map(guide => <a key={guide.path} href={guide.path}>{guide.label}</a>)}</nav>
           </details>
         </div>
         <div className="reference-questions" aria-labelledby="artist-faq-title">
