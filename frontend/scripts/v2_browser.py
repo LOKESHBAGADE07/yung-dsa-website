@@ -14,7 +14,8 @@ def check_v2(browser, base):
             menu = page.get_by_role("button", name="Menu", exact=True)
             menu.click()
             page.locator("ul a[href='#gallery']").filter(visible=True).first.click()
-            page.wait_for_function("location.hash === '#gallery' && scrollY > innerHeight * .5")
+            expect(page).to_have_url(base + "/v2/#gallery")
+            expect(page.locator("#gallery section").first).to_be_in_viewport()
             if width == 320:
                 selector = page.get_by_role("button", name="Fachadi", exact=True)
                 selector.click()
