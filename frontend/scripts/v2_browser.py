@@ -151,6 +151,11 @@ def check_v2(browser, base):
             expect(page.get_by_role("dialog", name="About this guide")).to_be_visible()
             page.get_by_role("button", name="Close credits").click()
             expect(page.get_by_role("dialog")).to_have_count(0)
+            menu.click()
+            page.locator("ul a[href='#hero']").filter(visible=True).first.click()
+            featured.click()
+            expect(page).to_have_url(base + "/v2/#radio")
+            expect(page.locator("#radio")).to_be_in_viewport()
             check_radio(page)
             if width == 320:
                 footer_photo = page.locator("[data-footer-photo] img")

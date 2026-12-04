@@ -160,7 +160,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d7a957;outline-offset:4p
 }
 .plain-record .plain-sleeve img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; border: 0; }
 .plain-sleeve .record-insert { inset: 4%; }
-.hero-release-art { display: block; width: 100%; height: 100%; border-radius: 3%; }
+.hero-release-art { display: block; width: 100%; aspect-ratio: 144 / 211; border-radius: 3%; }
 #hero [data-hero-release] p strong, #hero [data-hero-release] p a { display: block; }
 #hero [data-hero-release] p strong { font-weight: 800; }
 #hero [data-hero-release] p a { margin-top: .18em; }
