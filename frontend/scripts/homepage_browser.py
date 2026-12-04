@@ -207,6 +207,10 @@ def check_prerender(browser, base):
 
 
 def check_width(page):
+    # A newly navigated guide can expose its heading before the responsive CSS
+    # arrives. At that point the product images still use their printed widths.
+    page.wait_for_function("""() => Array.from(document.querySelectorAll('link[rel~="stylesheet"]'))
+        .every(link => link.sheet !== null)""")
     width, content = page.evaluate(
         "() => [document.documentElement.clientWidth, document.documentElement.scrollWidth]"
     )

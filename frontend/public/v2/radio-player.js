@@ -88,7 +88,15 @@ export function enableRecordPlayer(station) {
     src.search = new URLSearchParams({autoplay: "1", playsinline: "1", rel: "0", enablejsapi: "1", origin: location.origin});
     frame.src = src.href;
     const listen = () => send({event: "listening"});
-    frame.addEventListener("load", listen, {once: true});
+    frame.addEventListener("load", event => {
+      if (event.currentTarget !== frame) return;
+      listen();
+      let attempts = 0;
+      handshake = setInterval(() => {
+        listen();
+        if (++attempts >= 50) clearInterval(handshake);
+      }, 400);
+    }, {once: true});
     window.addEventListener("message", receive);
     full.setAttribute("aria-expanded", "true");
     full.textContent = "Close video";
@@ -96,9 +104,7 @@ export function enableRecordPlayer(station) {
     status.textContent = "Opening the official player…";
     videoSlot.append(frame);
     videoPanel.scrollIntoView({block: "nearest", behavior: "instant"});
-    handshake = setInterval(listen, 350);
     timeout = setTimeout(() => {
-      clearInterval(handshake);
       status.textContent = "Press play in the video, or use Watch on YouTube.";
     }, 10000);
   }
