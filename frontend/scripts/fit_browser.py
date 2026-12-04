@@ -13,6 +13,7 @@ from urllib.request import urlopen
 
 from playwright.sync_api import expect, sync_playwright
 from homepage_browser import check_homepages
+from v2_browser import check_v2
 
 ROOT = Path(__file__).resolve().parents[1]
 ROUTE = "/style/fit-check/"
@@ -114,6 +115,7 @@ def run(base, out, live):
         browser = api.chromium.launch(executable_path=shutil.which("google-chrome"), args=["--no-sandbox"])
         if not live:
             check_homepages(browser, base, out)
+            check_v2(browser, base)
         for width, height in ([(390, 844)] if live else [(390, 844), (320, 740), (1440, 975)]):
             ctx = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce",
                                       color_scheme="light", has_touch=width < 500, accept_downloads=True)

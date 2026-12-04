@@ -96,6 +96,13 @@
       }
     },
     {
+      "src": "^/v2/?$",
+      "headers": {
+        "X-Robots-Tag": "noindex, follow"
+      },
+      "dest": "/v2/index.html"
+    },
+    {
       "src": "^/$",
       "dest": "/index.html"
     },

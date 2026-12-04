@@ -1,0 +1,81 @@
+// Generated from the release, episode and style catalogues.
+export default {
+  "artist": {
+    "instagram": "https://www.instagram.com/yung_dsa/",
+    "youtube": "https://www.youtube.com/@yung_dsa",
+    "youtubeVideos": "https://www.youtube.com/@yung_dsa/videos",
+    "spotify": "https://open.spotify.com/artist/5e8gOu2fk8b1txcXWlX1Pl",
+    "appleMusic": "https://music.apple.com/in/artist/yung-dsa/1690984090",
+    "editor": "https://www.linkedin.com/in/lokeshbagade/",
+    "photo": "/media/press-portrait-rolling-stone.jpg",
+    "photoSource": "https://rollingstoneindia.com/yung-dsa-interview-maaf-kar-yeda-yung/"
+  },
+  "tracks": [
+    {
+      "title": "Hood Talk",
+      "stat": "2026 · 20 Nov · Prod. Starboibeatz",
+      "year": "2026",
+      "imageSrc": "/v2/assets/hood-talk.webp",
+      "imageAlt": "Hood Talk — official video artwork",
+      "href": "https://www.youtube.com/watch?v=D72IGt5CYl4"
+    },
+    {
+      "title": "Fachadi",
+      "stat": "2026 · Prod. Cosmo Drop",
+      "year": "2026",
+      "imageSrc": "/v2/assets/fachadi.webp",
+      "imageAlt": "Fachadi — official video artwork",
+      "href": "https://www.youtube.com/watch?v=XbG9xca0Qvo"
+    },
+    {
+      "title": "Rade Rapate",
+      "stat": "2026 · 6 Mar · Gully Gang Records / Prod. Starboibeatz",
+      "year": "2026",
+      "imageSrc": "/v2/assets/rade-rapate.webp",
+      "imageAlt": "Rade Rapate — official video artwork",
+      "href": "https://www.youtube.com/watch?v=ZMQBrlntZEM"
+    },
+    {
+      "title": "Yeda Yung",
+      "stat": "2024 · Gully Gang Records / Prod. YD",
+      "year": "2024",
+      "imageSrc": "/v2/assets/yeda-yung.webp",
+      "imageAlt": "Yeda Yung — official video artwork",
+      "href": "https://www.youtube.com/watch?v=Ym4ti89tItw"
+    },
+    {
+      "title": "Modus Operandi",
+      "stat": "2026 · One of a Kind · With Yung Sammy · Arranged by Wamp",
+      "year": "2026",
+      "imageSrc": "/v2/assets/modus-operandi.webp",
+      "imageAlt": "Modus Operandi — official video artwork",
+      "href": "https://www.youtube.com/watch?v=1CINF9mbPtU"
+    },
+    {
+      "title": "Goni Mein Paisa",
+      "stat": "2026 · 7 Apr · Toaster soundtrack · Rap by Yung DSA, music by Aman Pant",
+      "year": "2026",
+      "imageSrc": "/v2/assets/goni-mein-paisa.webp",
+      "imageAlt": "Goni Mein Paisa — official video artwork",
+      "href": "https://www.youtube.com/watch?v=0fb4zmzR2JA"
+    }
+  ],
+  "latest": {
+    "title": "Yung DSA and Rohit discuss Scout’s conversation with Gullu",
+    "date": "2026-12-02",
+    "href": "/bigg-boss-20/#episode-88"
+  },
+  "storySource": "https://rollingstoneindia.com/yung-dsa-interview-maaf-kar-yeda-yung/amp/",
+  "products": [
+    {
+      "title": "y2k // 001",
+      "image": "https://www.urbanmonkey.com/cdn/shop/files/y2k-001-sg3576-c1-577701.jpg?v=1734936217&width=800",
+      "source": "https://www.urbanmonkey.com/collections/sunglasses/products/y2k-001"
+    },
+    {
+      "title": "Oxidized Relaxed Rivet Denim",
+      "image": "https://www.urbanmonkey.com/cdn/shop/files/4_42dbb6c3-16ba-4702-936d-24c39406d71c.png?v=1770027325&width=800",
+      "source": "https://www.urbanmonkey.com/collections/bottoms/products/oxidized-relaxed-rivet-denim-black"
+    }
+  ]
+};
