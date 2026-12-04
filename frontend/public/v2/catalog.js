@@ -7,7 +7,7 @@ export default {
     "spotify": "https://open.spotify.com/artist/5e8gOu2fk8b1txcXWlX1Pl",
     "appleMusic": "https://music.apple.com/in/artist/yung-dsa/1690984090",
     "editor": "https://www.linkedin.com/in/lokeshbagade/",
-    "photo": "/media/press-portrait-rolling-stone.jpg",
+    "photo": "/v2/assets/sony-portrait.jpg",
     "photoSource": "https://rollingstoneindia.com/yung-dsa-interview-maaf-kar-yeda-yung/"
   },
   "tracks": [
@@ -15,40 +15,55 @@ export default {
       "title": "Hood Talk",
       "stat": "2026 · 20 Nov · Prod. Starboibeatz",
       "year": "2026",
-      "imageSrc": "/v2/assets/hood-talk.webp",
-      "imageAlt": "Hood Talk — official video artwork",
+      "imageSrc": "/v2/assets/hood-talk-800.webp",
+      "imageAlt": "Hood Talk single cover",
+      "imageWidth": 800,
+      "imageHeight": 800,
+      "imageSource": "https://music.apple.com/in/album/hood-talk-single/6834405615",
       "href": "https://www.youtube.com/watch?v=D72IGt5CYl4"
     },
     {
       "title": "Fachadi",
       "stat": "2026 · Prod. Cosmo Drop",
       "year": "2026",
-      "imageSrc": "/v2/assets/fachadi.webp",
-      "imageAlt": "Fachadi — official video artwork",
+      "imageSrc": "/v2/assets/fachadi-800.webp",
+      "imageAlt": "Fachadi single cover",
+      "imageWidth": 800,
+      "imageHeight": 800,
+      "imageSource": "https://music.apple.com/in/album/fachadi-single/6792326036",
       "href": "https://www.youtube.com/watch?v=XbG9xca0Qvo"
     },
     {
       "title": "Rade Rapate",
       "stat": "2026 · 6 Mar · Gully Gang Records / Prod. Starboibeatz",
       "year": "2026",
-      "imageSrc": "/v2/assets/rade-rapate.webp",
-      "imageAlt": "Rade Rapate — official video artwork",
+      "imageSrc": "/v2/assets/rade-rapate-800.webp",
+      "imageAlt": "Rade Rapate single cover",
+      "imageWidth": 800,
+      "imageHeight": 800,
+      "imageSource": "https://music.apple.com/in/album/rade-rapate-single/1880597368",
       "href": "https://www.youtube.com/watch?v=ZMQBrlntZEM"
     },
     {
       "title": "Yeda Yung",
       "stat": "2024 · Gully Gang Records / Prod. YD",
       "year": "2024",
-      "imageSrc": "/v2/assets/yeda-yung.webp",
-      "imageAlt": "Yeda Yung — official video artwork",
+      "imageSrc": "/v2/assets/yeda-yung-800.webp",
+      "imageAlt": "Yeda Yung single cover",
+      "imageWidth": 800,
+      "imageHeight": 800,
+      "imageSource": "https://music.apple.com/in/album/yeda-yung-single/1786045394",
       "href": "https://www.youtube.com/watch?v=Ym4ti89tItw"
     },
     {
       "title": "Modus Operandi",
       "stat": "2026 · One of a Kind · With Yung Sammy · Arranged by Wamp",
       "year": "2026",
-      "imageSrc": "/v2/assets/modus-operandi.webp",
-      "imageAlt": "Modus Operandi — official video artwork",
+      "imageSrc": "/v2/assets/modus-operandi-800.webp",
+      "imageAlt": "One of a Kind album cover",
+      "imageWidth": 800,
+      "imageHeight": 800,
+      "imageSource": "https://music.apple.com/in/album/one-of-a-kind/6805345129",
       "href": "https://www.youtube.com/watch?v=1CINF9mbPtU"
     },
     {
@@ -56,7 +71,10 @@ export default {
       "stat": "2026 · 7 Apr · Toaster soundtrack · Rap by Yung DSA, music by Aman Pant",
       "year": "2026",
       "imageSrc": "/v2/assets/goni-mein-paisa.webp",
-      "imageAlt": "Goni Mein Paisa — official video artwork",
+      "imageAlt": "Goni Mein Paisa lyric video poster from Netflix India",
+      "imageWidth": 1280,
+      "imageHeight": 720,
+      "imageSource": "https://www.youtube.com/watch?v=0fb4zmzR2JA",
       "href": "https://www.youtube.com/watch?v=0fb4zmzR2JA"
     }
   ],

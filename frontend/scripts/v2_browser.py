@@ -11,6 +11,28 @@ def check_v2(browser, base):
             expect(cards).to_have_count(6)
             expect(cards.first).to_have_attribute("href", "https://www.youtube.com/watch?v=D72IGt5CYl4")
             expect(page.locator(".fan-byline a")).to_have_attribute("href", "https://www.linkedin.com/in/lokeshbagade/")
+            expect(page.locator("#about h2")).to_have_text("Yung Bhau Ragil")
+            for photo in page.locator("#about .ragil-print img").all():
+                assert photo.evaluate("""async image => {
+                    const asset = new Image();
+                    asset.src = image.currentSrc || image.src;
+                    await asset.decode();
+                    return asset.naturalWidth > 0;
+                }""")
+            poster = page.locator("#gallery img[src$='goni-mein-paisa.webp']").first
+            assert poster.evaluate("""async image => {
+                const asset = new Image();
+                asset.src = image.currentSrc || image.src;
+                await asset.decode();
+                return asset.naturalWidth === 1280 && asset.naturalHeight === 720 &&
+                    getComputedStyle(image).objectFit === 'contain';
+            }""")
+            if width == 1440:
+                panel = page.locator("[data-footer-panel]").bounding_box()
+                title = page.locator("[data-footer-copy] h2").bounding_box()
+                photo = page.locator("[data-footer-photo]").bounding_box()
+                assert panel["x"] + panel["width"] <= title["x"]
+                assert title["x"] + title["width"] <= photo["x"]
             menu = page.get_by_role("button", name="Menu", exact=True)
             menu.click()
             page.locator("ul a[href='#gallery']").filter(visible=True).first.click()

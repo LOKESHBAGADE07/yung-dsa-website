@@ -36,10 +36,205 @@ a:focus-visible,button:focus-visible{outline:2px solid #d7a957;outline-offset:4p
 @media(max-width:370px){.fan-byline{font-size:.7rem}#hero section>div:last-child{top:5.8rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .fan-byline{background:transparent}
-#hero .flat-portrait>div>img{animation:flat-portrait-in 1.4s cubic-bezier(.22,1,.36,1) both;transform-origin:48% 24%;translate:var(--portrait-x,0px) var(--portrait-y,0px);transition:translate .35s ease-out}
-@keyframes flat-portrait-in{from{transform:scale(1.2)}to{transform:scale(1)}}
+#hero [data-portrait-frame] { aspect-ratio: 2048 / 1486; }
+#hero .flat-portrait [data-portrait-frame] {
+  animation: flat-portrait-in 1.4s cubic-bezier(.22,1,.36,1) both;
+  transform-origin: 48% 24%;
+  margin-left: var(--portrait-x, 0px);
+  margin-top: var(--portrait-y, 0px);
+  transition: margin .35s ease-out;
+}
+@keyframes flat-portrait-in { from { scale: 1.12; } to { scale: 1; } }
+.lens-window {
+  position: absolute;
+  left: 40.52734%;
+  top: 20.39031%;
+  width: 11.03516%;
+  height: 5.38358%;
+  pointer-events: none;
+  background: #332b1e url("./assets/lens-poster.webp") center / cover;
+  mask: url("./assets/lens-window.svg") center / 100% 100% no-repeat;
+  opacity: .9;
+}
+.lens-window video { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media(min-width:880px){#hero [class*="aspect-[2432/1750]"]{width:max(121vw,183svh);top:-.8svh}}
 @media(max-width:879px){#hero [class*="aspect-[2432/1750]"]{width:max(308vw,117svh);top:22svh}}
-@media(prefers-reduced-motion:reduce){#hero .flat-portrait>div>img{animation:none;transition:none}}
+@media(prefers-reduced-motion:reduce){#hero .flat-portrait [data-portrait-frame]{animation:none;transition:none}}
 
 @media(max-width:879px){#hero p[aria-hidden="true"]{font-size:clamp(1.9rem,7.8vw,2.7rem);text-align:right}}
+
+/* Keep artwork in its release format inside the moving card frames. */
+#gallery [data-record-print], #hero [data-record-print] {
+  background: linear-gradient(150deg, #292219, #100d0b 55%, #2b2116);
+}
+#gallery [data-record-print] img, #hero [data-record-print] img,
+#gallery img[src$="goni-mein-paisa.webp"] {
+  object-fit: contain;
+  filter: none;
+}
+#gallery [data-card-box]:has(img[src$="goni-mein-paisa.webp"]) {
+  aspect-ratio: 16 / 10;
+}
+#gallery [data-card-box]:has(img[src$="goni-mein-paisa.webp"]) .record-link {
+  place-items: end;
+}
+#gallery [data-card-box]:has(img[src$="goni-mein-paisa.webp"]) .record-link span {
+  margin: 0 .35rem .35rem;
+}
+/* The original foil frame crosses the art on its right edge. A plain gilt rim
+   leaves both the Netflix and Toaster marks visible on this landscape print. */
+#gallery [data-record-print]:has(img[src$="goni-mein-paisa.webp"]) {
+  border: .25rem double #c6a158;
+  background: #191511;
+}
+#gallery [data-record-print]:has(img[src$="goni-mein-paisa.webp"]) > div { display: none; }
+#gallery [data-record-print] img[src$="goni-mein-paisa.webp"] {
+  width: 100%;
+  height: 100%;
+  padding: .25rem .25rem 2.25rem;
+}
+#gallery [data-record-print]:has(img[src$="goni-mein-paisa.webp"]) + .record-link {
+  place-items: end center;
+}
+#gallery [data-record-print]:has(img[src$="goni-mein-paisa.webp"]) + .record-link span {
+  margin: 0 0 .3rem;
+}
+.plain-record img { aspect-ratio: 1; object-fit: contain; background: #14110f; }
+.plain-story img { display: block; width: min(100%, 52rem); height: auto; margin-top: 1.2rem; }
+
+.yerwada-chapter { position: relative; background: #161411; color: #f3ecdd; }
+.ragil-story {
+  --story-progress: 0;
+  position: relative;
+  min-height: 158svh;
+  background: radial-gradient(ellipse at 64% 47%, #39302488, transparent 60%), #141310;
+}
+.ragil-pin {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  background: linear-gradient(90deg, #100f0ded, #181511df), url("./assets/tex-leather-1600.webp") center / 40rem;
+}
+.ragil-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: clamp(2.5rem, 5vw, 6rem);
+  width: min(92%, 90rem);
+  margin: auto;
+  padding-block: clamp(4rem, 9svh, 7rem);
+}
+.ragil-place { color: #dab96d; font: 400 1.55rem/1.2 "Mrs Saint Delafield", cursive; }
+.ragil-copy h2 {
+  color: #f5eddf;
+  font: 400 clamp(4.1rem, min(8.1vw, 13svh), 9.5rem)/.87 "League Gothic", Impact, sans-serif;
+  letter-spacing: -.024em;
+  text-transform: uppercase;
+  margin: .65rem 0 1.35rem;
+}
+.ragil-copy h2 span { display: block; color: #ddb765; }
+.ragil-copy p:last-child { max-width: 32ch; color: #d8d1c6; font: 500 clamp(1rem,1.18vw,1.18rem)/1.55 Manrope, sans-serif; }
+.ragil-prints {
+  display: grid;
+  grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(.8rem, 1.4vw, 1.75rem);
+}
+.ragil-print {
+  display: block;
+  min-width: 0;
+  background: #eee6d7;
+  color: #1c1914;
+  padding: clamp(.3rem, .55vw, .6rem);
+  box-shadow: 0 1.1rem 2rem #0007;
+}
+.ragil-print img { display: block; width: 100%; height: auto; }
+.ragil-print > span { display: block; padding: .5rem .2rem .2rem; font: 700 clamp(.89rem,1.13vw,1.18rem)/1.25 Manrope,sans-serif; }
+.ragil-print small { display: block; margin-top: .2rem; font: 400 .78rem/1.4 "Space Mono", monospace; }
+.street-print { transform: translateY(calc(1rem - var(--story-progress) * 2rem)) rotate(-3deg); }
+.promo-print { transform: translateY(calc(-1.8rem + var(--story-progress) * 2rem)) rotate(4deg); }
+
+#services [data-print-pair] img[src$="pune-06-print.webp"],
+#services [data-print-pair] img[src$="yung-bhau-ragil.webp"],
+#services [data-print-pair] img[src$="episode-88.webp"] {
+  background: #191612;
+  object-fit: contain;
+}
+#testimonial a img[data-webild-media] {
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+#footer [data-footer-photo] img { object-position: 50% 42%; }
+@media (min-width: 880px) {
+  #services [data-feature-art] { left: clamp(14rem,24vw,26rem); right: clamp(1.5rem,6vw,8rem); }
+  #services [data-feature-info] { pointer-events: none; }
+  #services [data-feature-info] a { pointer-events: auto; }
+  #services [data-feature-info] > div:first-child { max-width: min(22vw,20rem); }
+  #services [data-print-pair] { height: min(56svh, 30vw); }
+  #footer { --nav-width: clamp(13rem,21vw,19.375rem); --photo-width: clamp(11rem,22vw,26rem); }
+  #footer [data-footer-panel] { width: var(--nav-width); }
+  #footer [data-footer-panel] > div > svg:first-child { visibility: hidden; }
+  #footer [data-footer-photo] { width: var(--photo-width); }
+  #footer [data-footer-copy] {
+    margin-left: calc(var(--nav-width) + 2rem);
+    margin-right: calc(var(--photo-width) + 1rem);
+    padding: 2rem .5rem;
+  }
+  #footer [data-footer-copy] h2 {
+    max-width: 100%;
+    font-size: clamp(3.1rem,min(7vw,11svh),7.6rem);
+    line-height: .94;
+  }
+}
+@media (max-width: 879px) {
+  .ragil-story { min-height: auto; }
+  .ragil-pin { position: relative; min-height: auto; }
+  .ragil-layout {
+    width: min(87%, 38rem);
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding-block: clamp(4.2rem,12vw,7rem);
+  }
+  .ragil-copy h2 { font-size: clamp(3.7rem,13vw,6.4rem); }
+  .ragil-copy h2 span { display: inline; }
+  .ragil-prints { gap: .65rem; }
+  .ragil-print small { font-size: .72rem; }
+  .street-print { transform: rotate(-2deg); }
+  .promo-print { transform: rotate(3deg); }
+  #gallery div:has(> [data-record-print] > img[src$="goni-mein-paisa.webp"]) {
+    aspect-ratio: 16 / 12;
+    margin-block: clamp(2.5rem, 11vw, 4.5rem);
+  }
+  #footer [data-footer-copy] { width: 68%; padding-right: 0; }
+  #footer [data-footer-copy] h2 { max-width: 100%; font-size: clamp(2.6rem, 10.8vw, 5.6rem); }
+  #footer [data-footer-photo] { right: 0; width: 34%; top: 0; }
+  #footer [data-footer-copy] .btn-primary { max-width: 100%; }
+  #gallery div:has(> button[aria-current]), #services div:has(> button[aria-label^="Show "]) { gap: 0; }
+  #gallery button[aria-current], #services button[aria-label^="Show "] {
+    position: relative;
+    width: clamp(1.85rem, 9vw, 2.75rem);
+    height: 2.75rem;
+    background: transparent;
+  }
+  #gallery button[aria-current]::after, #services button[aria-label^="Show "]::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: .36rem;
+    height: .36rem;
+    border-radius: 1rem;
+    background: #898079;
+    transition: width .25s;
+  }
+  #gallery button[aria-current="true"]::after, #services button[aria-current="true"]::after {
+    width: 1.2rem;
+    background: #f1e8d7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .street-print, .promo-print { transform: none; }
+}

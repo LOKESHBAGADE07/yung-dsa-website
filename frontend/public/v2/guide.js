@@ -1,14 +1,17 @@
 import {
   React, ReactDOM, SmoothScroll, useSmoothScroll, Menu, Footer, Intro,
-  Portrait, Records, Story, Features, Strips, Marquee,
+  Portrait, Records, Features, Strips, Marquee,
 } from "./vendor/presentation.js";
 import data from "./catalog.js";
+import { YerwadaStory } from "./yerwada-story.js";
+import { usePortraitMotion } from "./portrait-motion.js";
 
 const el = React.createElement;
 const { artist, tracks, products, latest } = data;
 const editorLink = () => el("a", {href: artist.editor}, "Lokesh Bagade");
-const paper = "/wallpapers/assets/pune-06-fan-wallpaper.png";
-const timelineArt = "/media/share/bigg-boss-20.png";
+const paper = "/v2/assets/pune-06-print.webp";
+const captainPhoto = "/v2/assets/captains-chair.webp";
+const premierePhoto = "/v2/assets/colors-premiere.webp";
 const artistProfile = "/media/official-portrait-youtube.jpg";
 const openGuide = (text, href) => el("a", {className: "feature-link", href}, text);
 const trackImage = item => ({imageSrc: item.imageSrc, imageAlt: item.imageAlt, href: item.href});
@@ -35,35 +38,36 @@ const chrome = {
   legalLinks: [{text: "Privacy", href: "/style/about/#privacy"}, {text: "About", href: "/style/about/"}],
   note: "Independent fan guide", copyright: "Yerwada / Pune 06", credit: editorLink(),
 };
-const storyPhotos = [
-  {imageSrc: artist.photo, imageAlt: "Harsh Machare in his Rolling Stone India interview portrait"},
-  {imageSrc: "/media/artist-portrait-spotify.jpg", imageAlt: "Yung DSA’s Spotify artist portrait"},
-  {imageSrc: artistProfile, imageAlt: "Yung DSA’s artist-channel portrait"},
-];
 const publishedDate = new Intl.DateTimeFormat("en-IN", {
   day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata",
 }).format(new Date(latest.date + "T12:00:00+05:30"));
 
 const features = [
   {title: "Inside Bigg Boss 20",
-    description: linkLine("Follow Yung DSA’s time in the house, episode by episode.", "Read the sourced timeline", "/bigg-boss-20/"),
-    images: [{src: timelineArt, alt: "Bigg Boss 20 timeline artwork by the fan guide"}], kind: "cutout"},
+    description: linkLine("Yung DSA in the captain’s chair after the first captaincy task.", "Follow his time in the house", "/bigg-boss-20/"),
+    images: [{src: captainPhoto, alt: "Yung DSA in the red captain’s chair, from Bigg Boss 20"}], kind: "cutout", width: 45},
   {title: latest.title,
     description: linkLine(publishedDate + " · From the episode archive.", "Read the entry and its sources", latest.href),
-    images: [{src: artistProfile, alt: "Artist-channel portrait"}, {src: timelineArt, alt: "Episode archive"}], kind: "pair"},
+    images: [latest.href.endsWith("#episode-88")
+      ? {src: "/v2/assets/episode-88.webp", alt: "Colors TV’s Family Week ensemble artwork for Episode 88"}
+      : {src: captainPhoto, alt: "Archive photograph from Yung DSA’s first captaincy"},
+      {src: premierePhoto, alt: "Colors TV’s premiere portrait of Harsh Machare"}], kind: "pair"},
   {title: "06 Fit Check",
     description: linkLine("Pair a shield frame with relaxed denim. The guide lists similar styles and Indian retailers.", "Build a Fit Check", "/style/fit-check/"),
     images: products.map((product, index) => ({src: "/v2/assets/" + ["shield", "denim"][index] + ".webp", alt: product.title + " · similar-style pick"})), kind: "pair"},
   {title: "Pune 06 fan wallpaper",
     description: linkLine("An original typographic lock screen inspired by Yerwada.", "Download the fan wallpaper", "/wallpapers/"),
-    images: [{src: paper, alt: "Pune 06 fan-made wallpaper"}, {src: "/media/share/fan-guide.png", alt: "Independent fan guide artwork"}], kind: "pair"},
+    images: [{src: paper, alt: "Complete Pune 06 fan-made phone print"}, {src: "/v2/assets/yung-bhau-ragil.webp", alt: "A still from the artist’s Rade Rapate promo"}], kind: "pair"},
 ];
 const photos = [
-  ...tracks.slice(0, 4).map(t => ({...trackImage(t), title: t.title})),
-  {title: "Bigg Boss 20 timeline", imageSrc: timelineArt, imageAlt: "Bigg Boss guide cover", href: "/bigg-boss-20/"},
+  {...trackImage(tracks[2]), title: "Rade Rapate"},
+  {title: "Straight Outta Yerwada", imageSrc: "/v2/assets/straight-outta-yerwada.webp", imageAlt: "Straight Outta Yerwada music video cover", href: "https://www.youtube.com/watch?v=qJDaBaLJWng"},
+  {...trackImage(tracks[3]), title: "Yeda Yung"},
+  {title: "Inside Bigg Boss 20", imageSrc: captainPhoto, imageAlt: "Yung DSA in the captain’s chair", href: "/bigg-boss-20/"},
   {title: "Pune 06 wallpaper", imageSrc: paper, imageAlt: "Pune 06 fan art", href: "/wallpapers/"},
-  {title: "Rolling Stone India interview", imageSrc: artist.photo, imageAlt: "Yung DSA in Rolling Stone India", href: artist.photoSource},
-  {title: "Shield sunglasses", imageSrc: "/v2/assets/shield.webp", imageAlt: "Similar-style shield frames", href: "/style/goggles-sunglasses/"},
+  {title: "Yung Bhau Ragil", imageSrc: "/v2/assets/yung-bhau-ragil.webp", imageAlt: "The artist’s Rade Rapate promo", href: "https://www.youtube.com/shorts/fsm6RWPQ1n4"},
+  {...trackImage(tracks[5]), title: "Goni Mein Paisa"},
+  {title: "Colors TV premiere", imageSrc: premierePhoto, imageAlt: "Harsh Machare’s Bigg Boss premiere portrait", href: "https://www.youtube.com/watch?v=XTA_OgnN_8s"},
 ];
 
 function scene(id, className, Component, props) {
@@ -115,34 +119,12 @@ function SectionNavigation() {
   }, [scroll]);
   return null;
 }
-function PortraitMotion() {
-  React.useEffect(() => {
-    const hero = document.querySelector("#hero section");
-    if (!hero || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    function move(event) {
-      const flat = hero.querySelector(".flat-portrait");
-      if (!flat) return;
-      const rect = hero.getBoundingClientRect();
-      flat.style.setProperty("--portrait-x", ((event.clientX - rect.left) / rect.width - 0.5) * 12 + "px");
-      flat.style.setProperty("--portrait-y", ((event.clientY - rect.top) / rect.height - 0.5) * 8 + "px");
-    }
-    function reset() {
-      const flat = hero.querySelector(".flat-portrait");
-      flat?.style.removeProperty("--portrait-x");
-      flat?.style.removeProperty("--portrait-y");
-    }
-    hero.addEventListener("pointermove", move, {passive: true});
-    hero.addEventListener("pointerleave", reset);
-    return () => {
-      hero.removeEventListener("pointermove", move);
-      hero.removeEventListener("pointerleave", reset);
-    };
-  }, []);
-  return null;
-}
 function Guide() {
+  const stillOnly = Boolean(navigator.connection?.saveData);
+  const portrait = document.querySelector(".plain-hero img")?.currentSrc || artist.photo;
+  usePortraitMotion(stillOnly);
   return el("div", {className: "relative isolate min-h-svh flex flex-col bg-background text-foreground"},
-    el(SectionNavigation), el(PortraitMotion),
+    el(SectionNavigation),
     el("a", {className: "skip-records", href: "#gallery"}, "Skip to the records"),
     el("header", {className: "contents"}, el(Menu, {...chrome, brand: "Yung DSA", sound: false, menuButtonClassName: "cursor-pointer"})),
     el("p", {className: "fan-byline"}, "Independent fan guide by ", editorLink()),
@@ -152,17 +134,14 @@ function Guide() {
         title: "Yung DSA", ariaLabel: "Yung DSA, independent fan guide",
         description: "Harsh Vijay Machare. Marathi rap from Yerwada, Pune 06. Follow the records, the streetwear and his Bigg Boss 20 story.",
         cardText: el(React.Fragment, null, "Hood Talk brings Yerwada into the booth. ", openGuide("Watch the lyric video", tracks[0].href)),
-        signatureText: "Pune 06", imageSrc: artist.photo, imageAlt: "Yung DSA in a black shirt and sunglasses",
-        diffuseSrc: artist.photo, depthSrc: "/v2/assets/portrait-depth.png", alphaSrc: "/v2/assets/portrait-alpha.png",
-        lensMaskSrc: null, lensTintSrc: null, lensLogoSrc: null, reflectionSrc: null, reflectionVideoSrc: null,
+        signatureText: "Pune 06", imageSrc: portrait, imageAlt: "Yung DSA in a black shirt and sunglasses",
+        diffuseSrc: portrait, depthSrc: "/v2/assets/portrait-depth.png", alphaSrc: "/v2/assets/portrait-alpha.png",
+        lensMaskSrc: "/v2/assets/lens-mask.png", lensTintSrc: "/v2/assets/lens-tint.png", lensLogoSrc: null,
+        reflectionSrc: "/v2/assets/lens-poster.webp", reflectionVideoSrc: stillOnly ? null : "/v2/assets/yerwada-reflection.mp4",
         wordmarkSrcs: [], cardImageSrc: tracks[0].imageSrc, cardImageAlt: tracks[0].imageAlt,
       }),
       scene("gallery", "contents [--fog:var(--background)]", Records, {title: "Discography & key releases", items: tracks, gold: true, scopeWipe: true, mobileFlow: true, syncYears: true}),
-      scene("about", "[--fog:var(--background)]", Story, {
-        title: "Straight Outta Yerwada — Pune 06 to the main stage",
-        description: "Before music became his full-time job, Harsh worked at a BPO in Pune. Straight Outta Yerwada (2023) and Yeda Yung (2024) brought his neighbourhood’s sound to a wider audience.",
-        items: storyPhotos, overlap: 221, pageTexture: true,
-      }),
+      scene("about", "yerwada-chapter", YerwadaStory, {}),
       scene("services", "", Features, {title: "Bigg Boss 20 & style edit", items: features, logos: [], handoff: 60, dotProgress: true, pageTexture: true, button: {text: "Open Style Finder", href: "/style/"}}),
       scene("cta", "", Strips, {title: "Yerwada / Pune 06 hip hop", name: "Hood Talk & the records",
         description: "Listen on Yung DSA’s artist page.", underlay: 60,
@@ -171,8 +150,8 @@ function Guide() {
       scene("testimonial", "", Marquee, {title: "Yerwada energy on the national stage", items: photos, joinFooter: true}),
     ),
     el("footer", {id: "footer", "data-section": "footer"},
-      el(Footer, {...chrome, title: "Yerwada to the main stage — Pune 06 sound", primaryButton: {text: "Explore music", href: "#gallery"},
-        imageSrc: paper, imageAlt: "Pune 06 fan-made wallpaper", panelImageSrc: artistProfile, panelImageAlt: "Artist-channel portrait",
+      el(Footer, {...chrome, title: "Yerwada to the main stage", primaryButton: {text: "Explore music", href: "#gallery"},
+        imageSrc: artistProfile, imageAlt: "Yung DSA’s black-and-white artist-channel portrait", panelImageSrc: captainPhoto, panelImageAlt: "Yung DSA in the captain’s chair",
         logos: [], lightUntilInView: true, glassPanel: true}),
       el("div", {className: "mobile-credit"}, "Independent guide by ", editorLink(), " · ", el("a", {href: "#credits"}, "Credits")),
     ),
