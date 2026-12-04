@@ -1,0 +1,294 @@
+/* All dimensions follow the deck, including the thickness of the wooden case. */
+.deck-art {
+  --case-depth: 5.15cqw;
+  --arm-angle: 9deg;
+  --vinyl-motion: paused;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  container-type: inline-size;
+  pointer-events: none;
+}
+.deck-art *, .deck-art *::before, .deck-art *::after { box-sizing: border-box; }
+.deck-art [class^="deck-"] { position: absolute; display: block; }
+[data-playing="true"] .deck-art {
+  --arm-angle: 30deg;
+  --vinyl-motion: running;
+}
+.deck-room {
+  inset: 0;
+  perspective: 212cqw;
+  perspective-origin: 50% 39%;
+}
+.deck-room::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 5%;
+  bottom: 0;
+  height: 20%;
+  transform: rotate(-4deg);
+  background: radial-gradient(ellipse, #090706c7 3%, #0c080651 51%, transparent 73%);
+}
+.deck-case {
+  top: 10%;
+  left: 13%;
+  width: 73%;
+  aspect-ratio: 1.39;
+  transform: rotateX(46deg) rotateZ(-6deg) rotateY(-4deg);
+  transform-style: preserve-3d;
+}
+.deck-surface, .deck-front, .deck-side {
+  --wood: repeating-linear-gradient(178deg, #1f0b0324 0 .09cqw, transparent .12cqw .42cqw),
+    repeating-linear-gradient(2deg, transparent 0 .37cqw, #dd9a5438 .42cqw, transparent .6cqw 1.1cqw),
+    linear-gradient(105deg, #5c2e19, #a06237 21%, #92532b 48%, #6d3519 72%, #3c1b0c);
+  background: var(--wood);
+}
+.deck-front {
+  top: 99.85%;
+  left: 0;
+  width: 100%;
+  height: var(--case-depth);
+  border: 1px solid #321b11;
+  border-top-color: #ad7148;
+  transform-origin: center top;
+  transform: rotateX(-90deg);
+  border-radius: 0 0 .4cqw .4cqw;
+  box-shadow: inset 0 -.26cqw .5cqw #2b160bc9;
+}
+.deck-side {
+  left: 99.9%;
+  width: var(--case-depth);
+  height: 100%;
+  background: linear-gradient(#66391d8a, #251106a6), var(--wood);
+  transform-origin: left center;
+  transform: rotateY(90deg);
+}
+.deck-front .deck-badge {
+  left: 5%;
+  top: 22%;
+  width: 4.5cqw;
+  height: 48%;
+  display: grid;
+  place-items: center;
+  border: .11cqw solid #bb925e;
+  background: #352f24;
+  color: #d6ba81;
+  font: italic 800 1.55cqw/1 Arial, sans-serif;
+}
+.deck-feet {
+  inset: 97% 5.5% auto;
+  height: 2.6cqw;
+  transform-origin: center top;
+  transform: translateZ(calc(-1 * var(--case-depth))) rotateX(-90deg);
+}
+.deck-feet::before, .deck-feet::after {
+  position: absolute;
+  content: "";
+  width: 8%;
+  height: 100%;
+  border-radius: 0 0 .8cqw .8cqw;
+  background: repeating-linear-gradient(#24221e 0 .25cqw, #100e0c .4cqw .5cqw);
+}
+.deck-feet::before { left: 0; }
+.deck-feet::after { right: 0; }
+.deck-lid {
+  inset: .45% 1% auto;
+  height: 96%;
+  transform-origin: center top;
+  transform: translateZ(.42cqw) rotateX(54deg);
+  border: .32cqw solid #776f60;
+  border-radius: 1.2cqw 1.2cqw .6cqw .6cqw;
+  box-shadow: inset 0 0 0 .27cqw #c9c6b658, inset 0 0 0 .75cqw #312b269c;
+  background:
+    linear-gradient(125deg, #c9d1cb32, transparent 20% 42%, #f0e2bd22 43%, #d3dad81a 49%, transparent 50% 85%, #dad7c61a),
+    linear-gradient(175deg, #3c3937b0, #302b25c9);
+}
+.deck-lid::before, .deck-lid::after {
+  content: "";
+  position: absolute;
+  top: -1.5%;
+  width: 9%;
+  height: 4%;
+  border-radius: .31cqw;
+  background: linear-gradient(#1d1b18, #afaaa1 46%, #302921 58%, #191815);
+}
+.deck-lid::before { left: 6%; }
+.deck-lid::after { right: 7%; }
+.deck-surface {
+  inset: 0;
+  border-radius: .45cqw;
+  border: .16cqw solid #a87651;
+  box-shadow: inset 0 0 .28cqw .13cqw #dcab72;
+}
+.deck-motor-board {
+  inset: 2.4% 1.65%;
+  border: .27cqw solid #241d16;
+  border-radius: .8cqw;
+  background:
+    repeating-linear-gradient(93deg, transparent 0 .28cqw, #b2a58b0b .34cqw, transparent .43cqw),
+    linear-gradient(130deg, #43413a, #242522 43%, #37352f 71%, #48443d);
+  box-shadow: inset .1cqw .16cqw .26cqw #b6a18573, .12cqw .2cqw .12cqw #d89d6280;
+}
+.deck-platter {
+  width: 69%;
+  aspect-ratio: 1;
+  left: 3.4%;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(#4b4a46 0deg .65deg, #c0bcb1 .68deg 1.16deg, #322e29 1.2deg 2deg);
+  box-shadow: .1cqw .7cqw .45cqw #080806ba, inset 0 0 0 .2cqw #7c7870;
+}
+.deck-vinyl {
+  inset: 1.4%;
+  overflow: hidden;
+  border-radius: 50%;
+  border: .15cqw solid #08090a;
+  background:
+    repeating-radial-gradient(circle, #ced2c61e 0 .08cqw, transparent .13cqw .38cqw),
+    radial-gradient(circle, transparent 0 37%, #030404a8 37.2% 38%, transparent 38.4% 51%, #0506068a 51.3% 52%, transparent 52.3%),
+    conic-gradient(from -47deg, #161a1b, #687073 8deg, #bdbeb5 18deg, #565c5d 27deg, #16191a 42deg, #080a0b 80deg, #24292a 110deg, #0a0c0c 149deg, #313638 175deg, #a4aaa6 194deg, #444a4b 205deg, #0b0d0e 222deg, #1a1d1e 289deg, #0b0c0c 332deg, #161a1b);
+  box-shadow: inset 0 0 0 .42cqw #141515, inset 0 0 1.3cqw .45cqw #050505b3;
+}
+.deck-etch {
+  inset: 0;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(ellipse at 49.55% 50%, transparent 0 .68cqw, #07070742 .75cqw, transparent .79cqw 1.05cqw);
+  animation: deck-revolve 1.8s linear infinite;
+  animation-play-state: var(--vinyl-motion);
+}
+.deck-label {
+  inset: 34%;
+  border: .38cqw solid #c4b394;
+  outline: .26cqw solid #1c1c19;
+  border-radius: 50%;
+  color: #4e3921;
+  background:
+    radial-gradient(circle, transparent 32%, #a1947538 33% 34%, transparent 35%),
+    linear-gradient(128deg, #ece4cd, #d7c9ac);
+}
+.deck-label i {
+  display: block;
+  position: absolute;
+  top: 9%;
+  inset-inline: 0;
+  text-align: center;
+  font: italic 850 2.7cqw/1 Arial, sans-serif;
+  letter-spacing: -.24cqw;
+}
+.deck-spindle {
+  width: 2.15%;
+  height: 2.7%;
+  border-radius: 50%;
+  top: 48.4%;
+  left: 49%;
+  background: radial-gradient(ellipse at 36% 26%, white, #c1bdb0 26%, #69675f 58%, #322b21);
+  box-shadow: .2cqw .28cqw .2cqw #4841398c;
+}
+.deck-bearing {
+  top: 8%;
+  left: 76.5%;
+  width: 16%;
+  height: 21%;
+  border: .25cqw solid #8b8678;
+  border-radius: .8cqw;
+  background: radial-gradient(circle at 51% 43%, #151514 37%, #73716a 39% 42%, #242521 44% 53%, transparent 54%),
+    linear-gradient(135deg, #9d9990, #43423b 46%, #292a26 80%, #7f7a6b);
+  box-shadow: .25cqw .45cqw .35cqw #070806;
+}
+.deck-rest {
+  left: 83%;
+  top: 48%;
+  width: 5.7%;
+  height: 3%;
+  background: linear-gradient(#77746b, #141413 50%);
+  border: .15cqw solid #151511;
+  border-radius: .4cqw;
+  box-shadow: .2cqw .55cqw .3cqw #14130f;
+}
+.deck-arm {
+  left: 84.1%;
+  top: 17.4%;
+  width: 0;
+  height: 65%;
+  transform-origin: 0 0;
+  transform: rotate(var(--arm-angle));
+  transition: transform .85s cubic-bezier(.27,.02,.26,1);
+}
+.deck-tube {
+  top: -8%;
+  left: -.55cqw;
+  height: 102%;
+  width: 1.18cqw;
+  background: linear-gradient(90deg, #383a39, #a3aaa9 16%, #f2f0e9 43%, #858781 62%, #53544e 83%, #24231f);
+  border-radius: .5cqw;
+  box-shadow: .45cqw .52cqw .38cqw #070707b8;
+}
+.deck-weight {
+  top: -25%;
+  left: -1.9cqw;
+  width: 3.8cqw;
+  height: 22%;
+  border-radius: .8cqw;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 .3cqw, #111b .37cqw, transparent .49cqw),
+    linear-gradient(90deg, #191a19, #7b7d76, #4f524c 65%, #151512);
+  box-shadow: .3cqw .4cqw .3cqw #14130e;
+}
+.deck-stylus {
+  top: 87%;
+  left: -1.6cqw;
+  width: 3.4cqw;
+  height: 17%;
+  transform-origin: center top;
+  transform: rotate(10deg);
+  border-radius: 25% 20% 38% 25%;
+  border: .18cqw solid #171713;
+  background: repeating-linear-gradient(90deg, transparent 0 .51cqw, #131412cc .56cqw .69cqw),
+    linear-gradient(115deg, #77776e, #30312d 45%, #181817);
+  box-shadow: .45cqw .55cqw .3cqw #0f0e0b9c;
+}
+.deck-stylus::after {
+  content: "";
+  position: absolute;
+  top: 22%;
+  left: 88%;
+  width: 1.8cqw;
+  height: .68cqw;
+  background: linear-gradient(#c0c0b3, #77766e 55%, #373634);
+  border-radius: .2cqw;
+  transform: rotate(13deg);
+}
+.deck-dial {
+  right: 7%;
+  bottom: 6%;
+  width: 6%;
+  aspect-ratio: 1;
+  border: .24cqw solid #201f1a;
+  border-radius: 50%;
+  background: linear-gradient(86deg, transparent 47%, #eee7d4 48% 52%, transparent 53%) top center / 48% 29% no-repeat,
+    radial-gradient(circle at 40% 34%, #6c6b61, #32332d 56%, #73746e 62%, #191917 76%);
+  box-shadow: .16cqw .24cqw .2cqw #14130f;
+}
+.deck-strobe {
+  left: 6%;
+  bottom: 6%;
+  width: 1.15cqw;
+  height: .84cqw;
+  border-radius: .4cqw;
+  background: #805026;
+  box-shadow: 0 0 0 .2cqw #25211b;
+}
+[data-playing="true"] .deck-strobe {
+  background: #ffc65a;
+  box-shadow: 0 0 0 .18cqw #57401d, 0 0 1.1cqw #ffa82aab;
+}
+@keyframes deck-revolve { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .deck-etch { animation: none; }
+  .deck-arm { transition: none; }
+}

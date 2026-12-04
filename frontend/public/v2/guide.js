@@ -20,7 +20,7 @@ const storyPhotos = [
   {imageSrc: artistProfile, imageAlt: "Black-and-white portrait from Yung DSA’s artist channel"},
 ];
 const openGuide = (text, href) => el("a", {className: "feature-link", href}, text);
-const trackImage = item => ({imageSrc: item.imageSrc, imageAlt: item.imageAlt, href: item.href});
+const trackImage = item => ({title: item.title, imageSrc: item.imageSrc, imageAlt: item.imageAlt, href: item.href});
 const linkLine = (text, label, href) =>
   el(React.Fragment, null, text, " ", openGuide(label, href));
 
@@ -30,7 +30,7 @@ const paths = [
 ];
 const navigation = [
   {name: "Home", href: "#hero"}, {name: "Music", href: "#gallery"},
-  {name: "Story", href: "#about"}, {name: "Bigg Boss 20", href: "/bigg-boss-20/"},
+  {name: "Pune 06 Radio", href: "#radio"}, {name: "Story", href: "#about"}, {name: "Bigg Boss 20", href: "/bigg-boss-20/"},
   {name: "Style & Fits", href: "#services"}, {name: "Gallery", href: "#testimonial"},
   {name: "Credits", href: "#credits"},
 ];
@@ -55,7 +55,7 @@ const features = [
   {title: "Family Week & live rap",
     description: el(React.Fragment, null, "His mother visited in ", openGuide("Episode 86", episodes.family),
       ". The next day he ", openGuide("rapped for the housemates", episodes.rap), "."),
-    images: [{src: "/v2/assets/family-week.webp", alt: "Colors TV’s Episode 86 artwork with Yung DSA, his mother and Scout"}], kind: "cutout", width: 55},
+    images: [{src: "/v2/assets/family-week.webp", width: 1280, height: 720, srcSet: "/v2/assets/family-week-720.webp 720w, /v2/assets/family-week.webp 1280w", alt: "Colors TV’s Episode 86 artwork with Yung DSA, his mother and Scout"}], kind: "cutout", width: 55},
   {title: latest.title,
     description: linkLine(publishedDate + " · From the episode archive.", "Read the entry and its sources", latest.href),
     images: [latest.href.endsWith("#episode-88")
@@ -88,6 +88,20 @@ function scene(id, className, Component, props) {
   return el("div", {id, "data-section": id, "data-scene": pinned || undefined, className}, el(Component, props));
 }
 
+function RadioSlot() {
+  const slot = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const home = document.getElementById("radio-home");
+    const station = document.getElementById("radio");
+    slot.current.append(station);
+    return () => {
+      station.dispatchEvent(new Event("radio:close"));
+      home.append(station);
+    };
+  }, []);
+  return el("div", {ref: slot, "data-section": "radio"});
+}
+
 // Some stages are pinned and use display:contents. Native anchor scrolling targets
 // a zero-size box there. Resolve the real section after the overlay releases focus.
 function SectionNavigation() {
@@ -109,7 +123,7 @@ function SectionNavigation() {
       if (scroll) scroll.scrollTo(y, {force: true, immediate: !smooth, duration: 0.85});
       else window.scrollTo({top: y, behavior: smooth ? "smooth" : "instant"});
     }
-    const sections = ["hero", "gallery", "about", "ragil", "services", "cta", "testimonial"];
+    const sections = ["hero", "gallery", "about", "ragil", "services", "cta", "radio", "testimonial"];
     function restore() {
       const id = location.hash.slice(1);
       if (sections.includes(id)) requestAnimationFrame(() => move(id, false));
@@ -148,7 +162,7 @@ function Guide() {
     el("header", {className: "contents"}, el(Menu, {...chrome, brand: "Yung DSA", sound: false, menuButtonClassName: "cursor-pointer"})),
     el("p", {className: "fan-byline"}, "Independent fan guide by ", editorLink()),
     el("main", {className: "flex-grow"},
-      el(Intro, {fillDuration: 1.2, exit: "hero", maxWait: 3.5, videoSrc: "", emblem: paths.map((d, i) => ({d, top: 3, bottom: 41, start: i ? 0.4 : 0.06}))}),
+      el(Intro, {fillDuration: .35, exit: "hero", maxWait: 1.5, videoSrc: "", emblem: paths.map((d, i) => ({d, top: 3, bottom: 41, start: i ? 0.4 : 0.06}))}),
       scene("hero", "contents", Portrait, {
         title: "Yung DSA", ariaLabel: "Yung DSA, independent fan guide",
         description: "Harsh Vijay Machare. Marathi rap from Yerwada, Pune 06. Follow the records, the streetwear and his Bigg Boss 20 story.",
@@ -167,9 +181,10 @@ function Guide() {
       scene("ragil", "yerwada-chapter", YerwadaStory, {interview: story.fachadiInterview}),
       scene("services", "", Features, {title: "Bigg Boss 20 & style edit", items: features, logos: [], handoff: 60, dotProgress: true, pageTexture: true, button: {text: "Open Style Finder", href: "/style/"}}),
       scene("cta", "", Strips, {title: "Yerwada / Pune 06 hip hop", name: "Hood Talk & the records",
-        description: linkLine("Stream the records or", "watch the official videos on YouTube", artist.youtubeVideos), underlay: 60,
-        items: [...tracks.slice(0, 4).map(trackImage), {imageSrc: paper, imageAlt: "Pune 06 fan artwork"}],
+        description: el(React.Fragment, null, openGuide("Play the latest single on Pune 06 Radio", "#radio"), " or ", openGuide("browse the official videos", artist.youtubeVideos), "."), underlay: 60,
+        items: [...tracks.slice(0, 4).map(trackImage), {title: "Pune 06 wallpaper", imageSrc: paper, imageAlt: "Pune 06 fan artwork", href: "/wallpapers/"}],
         primaryButton: {text: "Listen on Spotify", href: artist.spotify}}),
+      el(RadioSlot),
       scene("testimonial", "", Marquee, {title: "Yerwada energy on the national stage", items: photos, joinFooter: true}),
     ),
     el("footer", {id: "footer", "data-section": "footer"},

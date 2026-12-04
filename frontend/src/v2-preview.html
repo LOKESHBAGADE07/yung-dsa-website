@@ -12,6 +12,7 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/v2/assets/league-gothic.woff2">
   <link rel="stylesheet" href="/v2/vendor/theme.css">
   <link rel="stylesheet" href="/v2/guide.css">
+  <link rel="stylesheet" href="/v2/deck-art.css">
   <script type="module" src="/v2/boot.js"></script>
 </head>
 <body>
@@ -24,6 +25,29 @@
     <div class="plain-body">
       <p class="plain-credit">An independent fan guide by <a href="{{EDITOR}}">Lokesh Bagade</a>.</p>
       <h2 id="records">Discography &amp; key releases</h2><div class="plain-records"><!-- RECORDS --></div>
+      <div id="radio-home">
+        <section id="radio" class="record-station" aria-labelledby="radio-title" data-video-id="{{RADIO_ID}}" data-track="{{RADIO_TITLE}}" data-preview="{{RADIO_PREVIEW}}" data-duration="{{RADIO_SECONDS}}">
+          <div class="radio-inner">
+            <div class="radio-copy">
+              <p class="radio-call">Pune 06 <span aria-hidden="true">/</span> Radio</p>
+              <h2 id="radio-title">{{RADIO_TITLE}}</h2>
+              <p class="radio-release">Yung DSA · Latest single</p>
+              <p class="radio-note">{{RADIO_DETAIL}}</p>
+              <a class="radio-source" data-full-video href="{{RADIO_URL}}">Play full video</a>
+              <!-- RADIO_STORE -->
+            </div>
+            <a class="radio-trigger" href="{{RADIO_URL}}" aria-label="Play {{RADIO_TITLE}}" data-radio-toggle>
+              <!-- DECK_ART -->
+              <span class="radio-action"><span class="radio-action-icon" aria-hidden="true"></span><span data-radio-label>Play record</span></span>
+            </a>
+            <div class="radio-video" id="radio-player" hidden>
+              <div class="radio-player"></div>
+              <a class="radio-source" href="{{RADIO_URL}}">Watch on YouTube <span aria-hidden="true">↗</span></a>
+            </div>
+            <p class="radio-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+      </div>
       <section class="plain-origin">
         <h2>{{STORY_TITLE}}</h2><p>{{STORY_SUMMARY}} <a href="{{PHOTO_CREDIT}}">Read his interview</a>.</p>
       </section>

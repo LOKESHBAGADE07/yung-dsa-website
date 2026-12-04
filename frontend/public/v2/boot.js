@@ -1,3 +1,6 @@
+import { enableRecordPlayer } from "./radio-player.js";
+
+enableRecordPlayer(document.getElementById("radio"));
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 const container = document.getElementById("motion");
 let revision = 0;

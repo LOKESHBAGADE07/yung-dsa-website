@@ -1,6 +1,7 @@
 Presentation components and scroll choreography from the Webild preview supplied for this project.
 Reference: https://www.webild.io/preview/2d51d40a-f0ae-4d63-a502-0f097bf7d709
 The scene runtime and local textures preserve that preview. The editor bridge is excluded. The guide in ../guide.js supplies the artist, navigation and content.
+The optional WebGL portrait loads when a scene supplies its texture maps. Gallery media is loaded as it approaches the viewport.
 
 Open-source components in the runtime. Font licenses are alongside this file or in /fonts/licenses.
 

@@ -1,5 +1,38 @@
 """Verify the Webild-style episode guide and its two non-animated entry paths."""
+import io
+import wave
+
 from playwright.sync_api import expect
+
+
+def check_radio(page):
+    station = page.locator("#radio")
+    expect(station).to_have_count(1)
+    expect(station.locator("iframe")).to_have_count(0)
+    assert station.locator("audio").get_attribute("src") is None
+    if page.evaluate("Boolean(document.createElement('audio').canPlayType('audio/mp4'))"):
+        # Exercise the real browser audio lifecycle without relying on a remote catalogue.
+        clip = io.BytesIO()
+        with wave.open(clip, "wb") as sample:
+            sample.setparams((1, 1, 8000, 0, "NONE", "uncompressed"))
+            sample.writeframes(bytes([128]) * 64000)
+        page.route("https://audio-ssl.itunes.apple.com/**", lambda route: route.fulfill(
+            content_type="audio/wav", body=clip.getvalue()))
+        preview = station.get_by_role("button", name="Play 30s preview · Hood Talk")
+        preview.focus()
+        page.keyboard.press("Enter")
+        expect(station).to_have_attribute("data-playing", "true")
+        station.get_by_role("button", name="Pause preview · Hood Talk").click()
+        expect(station.locator("audio")).to_have_js_property("paused", True)
+        expect(station).to_have_attribute("data-playing", "false")
+    page.route("https://www.youtube-nocookie.com/embed/**", lambda route: route.fulfill(
+        content_type="text/html", body="<title>Official player test</title>"))
+    station.get_by_role("button", name="Play full video").click()
+    frame = station.locator("iframe")
+    expect(frame).to_be_visible()
+    assert "/embed/D72IGt5CYl4?autoplay=1" in frame.get_attribute("src")
+    station.get_by_role("button", name="Close video").click()
+    expect(frame).to_have_count(0)
 
 
 def check_v2(browser, base):
@@ -75,6 +108,17 @@ def check_v2(browser, base):
             expect(page.get_by_role("dialog", name="About this guide")).to_be_visible()
             page.get_by_role("button", name="Close credits").click()
             expect(page.get_by_role("dialog")).to_have_count(0)
+            check_radio(page)
+            if width == 320:
+                footer_photo = page.locator("[data-footer-photo] img")
+                expect(footer_photo).to_have_css("object-fit", "contain")
+                assert footer_photo.evaluate("img => Math.abs(img.clientWidth - img.clientHeight) <= 1")
+            for strip in page.locator("#cta .strip-destination").all():
+                assert strip.get_attribute("href")
+            if width == 1440:
+                strip = page.locator("#cta .strip-destination").nth(2)
+                strip.focus()
+                expect(strip.locator("img")).to_have_css("object-fit", "contain")
     for options in ({"reduced_motion": "reduce"}, {"java_script_enabled": False}):
         with browser.new_context(**options) as context:
             page = context.new_page()
@@ -85,3 +129,8 @@ def check_v2(browser, base):
             expect(page.locator("#plain .plain-origin h2")).to_contain_text("Straight Outta Yerwada")
             expect(page.locator("#plain a[href='/bigg-boss-20/#episode-87-rap']")).to_be_visible()
             expect(page.locator("#motion > *")).to_have_count(0)
+            if options.get("java_script_enabled") is False:
+                expect(page.locator("#radio [data-radio-toggle]")).to_have_attribute(
+                    "href", "https://www.youtube.com/watch?v=D72IGt5CYl4")
+            else:
+                check_radio(page)

@@ -1,7 +1,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { links, releases } from "../src/content.js";
+import { latestRelease, links, releases, ytWatch } from "../src/content.js";
+import { deckArt } from "../public/v2/deck-art.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const output = path.join(root, "public/v2");
@@ -34,7 +35,7 @@ const episodeUrl = id => {
   return `/bigg-boss-20/#${id}`;
 };
 const artist = { ...links, editor: "https://www.linkedin.com/in/lokeshbagade/",
-  photo: "/v2/assets/sony-portrait.jpg",
+  photo: "/v2/assets/sony-portrait-1280.jpg",
   photoSource: "https://rollingstoneindia.com/yung-dsa-interview-maaf-kar-yeda-yung/" };
 const data = {
   artist, tracks,
@@ -60,7 +61,14 @@ const records = tracks.map(track => {
 }).join("\n");
 const coverCredits = tracks.map(track => `<a href="${escape(track.imageSource)}">${escape(track.title)}</a>`).join(" · ");
 const template = readFileSync(path.join(root, "src/v2-preview.html"), "utf8");
-const html = template.replace("<!-- RECORDS -->", records)
+const radioTitle = latestRelease.title.toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase());
+const preview = latestRelease.preview;
+const radioStore = preview ? `<div class="radio-store"><a href="${escape(preview.store)}"><img src="/v2/assets/itunes-badge.svg" width="112" height="40" loading="lazy" alt="Get ${escape(radioTitle)} on the iTunes Store"></a><small>Preview provided courtesy of iTunes.</small></div>` : "";
+const html = template.replace("<!-- RECORDS -->", records).replace("<!-- DECK_ART -->", deckArt)
+  .replaceAll("{{RADIO_ID}}", escape(latestRelease.youtubeId)).replaceAll("{{RADIO_TITLE}}", escape(radioTitle))
+  .replace("<!-- RADIO_STORE -->", radioStore).replaceAll("{{RADIO_PREVIEW}}", escape(preview?.stream || ""))
+  .replaceAll("{{RADIO_SECONDS}}", escape(preview?.seconds || "")).replaceAll("{{RADIO_DETAIL}}", escape(latestRelease.detail))
+  .replaceAll("{{RADIO_URL}}", escape(ytWatch(latestRelease.youtubeId)))
   .replaceAll("{{LATEST_URL}}", escape(data.latest.href)).replace("{{LATEST_TITLE}}", escape(data.latest.title))
   .replaceAll("{{STORY_TITLE}}", escape(data.story.title)).replaceAll("{{STORY_SUMMARY}}", escape(data.story.summary))
   .replaceAll("{{FACHADI_INTERVIEW}}", escape(data.story.fachadiInterview))

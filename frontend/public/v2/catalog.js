@@ -7,7 +7,7 @@ export default {
     "spotify": "https://open.spotify.com/artist/5e8gOu2fk8b1txcXWlX1Pl",
     "appleMusic": "https://music.apple.com/in/artist/yung-dsa/1690984090",
     "editor": "https://www.linkedin.com/in/lokeshbagade/",
-    "photo": "/v2/assets/sony-portrait.jpg",
+    "photo": "/v2/assets/sony-portrait-1280.jpg",
     "photoSource": "https://rollingstoneindia.com/yung-dsa-interview-maaf-kar-yeda-yung/"
   },
   "tracks": [

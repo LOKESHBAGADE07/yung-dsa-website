@@ -1,0 +1,155 @@
+const playerOrigin = "https://www.youtube-nocookie.com";
+
+function buttonFrom(link) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = link.className;
+  button.append(...link.childNodes);
+  link.replaceWith(button);
+  return button;
+}
+
+export function enableRecordPlayer(station) {
+  if (!station) return;
+  const {track, videoId, preview, duration} = station.dataset;
+  const status = station.querySelector(".radio-status");
+  const videoPanel = station.querySelector(".radio-video");
+  const videoSlot = station.querySelector(".radio-player");
+  const full = buttonFrom(station.querySelector("[data-full-video]"));
+  const deck = buttonFrom(station.querySelector("[data-radio-toggle]"));
+  const label = deck.querySelector("[data-radio-label]");
+  const audio = document.createElement("audio");
+  audio.preload = "none";
+  station.append(audio);
+  const hasPreview = Boolean(preview && audio.canPlayType("audio/mp4"));
+  full.setAttribute("aria-controls", videoPanel.id);
+  full.setAttribute("aria-expanded", "false");
+  let frame;
+  let handshake;
+  let timeout;
+
+  function showPreviewControl(playing) {
+    const action = playing ? "Pause preview" : "Play " + duration + "s preview";
+    label.textContent = hasPreview ? action : "Play record";
+    deck.setAttribute("aria-label", (hasPreview ? action : "Play") + " · " + track);
+    deck.dataset.sound = playing ? "on" : "off";
+  }
+  function closeVideo() {
+    clearInterval(handshake);
+    clearTimeout(timeout);
+    window.removeEventListener("message", receive);
+    frame?.remove();
+    frame = undefined;
+    videoPanel.hidden = true;
+    full.setAttribute("aria-expanded", "false");
+    full.textContent = "Play full video";
+    station.dataset.playing = "false";
+    status.textContent = "";
+  }
+  function send(message) {
+    frame?.contentWindow?.postMessage(JSON.stringify({...message, id: "pune06-player", channel: "widget"}), playerOrigin);
+  }
+  function receive(event) {
+    if (event.source !== frame?.contentWindow || event.origin !== playerOrigin) return;
+    let data;
+    try { data = typeof event.data === "string" ? JSON.parse(event.data) : event.data; } catch { return; }
+    if (!data) return;
+    if (data.event === "onReady" || data.event === "initialDelivery") {
+      clearInterval(handshake);
+      for (const name of ["onStateChange", "onError"]) send({event: "command", func: "addEventListener", args: [name]});
+    }
+    if (data.event === "onError") {
+      clearInterval(handshake);
+      clearTimeout(timeout);
+      station.dataset.playing = "false";
+      status.textContent = "This player couldn’t open the track. Use Watch on YouTube.";
+      return;
+    }
+    const state = data.event === "onStateChange" ? data.info : data.info?.playerState;
+    if (typeof state !== "number") return;
+    clearTimeout(timeout);
+    station.dataset.playing = String(state === 1);
+    const messages = {1: "Now playing · " + track, 2: "Paused", 0: "Record finished", 3: "Buffering…"};
+    const message = messages[state] || "Press play in the video to listen.";
+    if (status.textContent !== message) status.textContent = message;
+  }
+  function toggleVideo() {
+    if (frame) { closeVideo(); return; }
+    audio.pause();
+    showPreviewControl(false);
+    station.dataset.playing = "false";
+    frame = document.createElement("iframe");
+    frame.title = track + " by Yung DSA · Official YouTube player";
+    frame.id = "pune06-player";
+    frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    const src = new URL("/embed/" + videoId, playerOrigin);
+    src.search = new URLSearchParams({autoplay: "1", playsinline: "1", rel: "0", enablejsapi: "1", origin: location.origin});
+    frame.src = src.href;
+    const listen = () => send({event: "listening"});
+    frame.addEventListener("load", listen, {once: true});
+    window.addEventListener("message", receive);
+    full.setAttribute("aria-expanded", "true");
+    full.textContent = "Close video";
+    videoPanel.hidden = false;
+    status.textContent = "Opening the official player…";
+    videoSlot.append(frame);
+    videoPanel.scrollIntoView({block: "nearest", behavior: "instant"});
+    handshake = setInterval(listen, 350);
+    timeout = setTimeout(() => {
+      clearInterval(handshake);
+      status.textContent = "Press play in the video, or use Watch on YouTube.";
+    }, 10000);
+  }
+  function playPreview() {
+    if (frame) closeVideo();
+    if (!audio.paused) { audio.pause(); return; }
+    if (!audio.src || audio.error) audio.src = preview;
+    if (audio.ended) audio.currentTime = 0;
+    status.textContent = "Loading preview…";
+    audio.play().catch(error => {
+      if (frame || error.name === "AbortError") return;
+      showPreviewControl(false);
+      status.textContent = "The preview couldn’t play. Try Play full video.";
+    });
+  }
+  audio.addEventListener("playing", () => {
+    if (frame) return;
+    station.dataset.playing = "true";
+    showPreviewControl(true);
+    status.textContent = "Now playing · " + track + " preview";
+  });
+  audio.addEventListener("pause", () => {
+    if (frame) return;
+    station.dataset.playing = "false";
+    showPreviewControl(false);
+    status.textContent = audio.ended ? "Preview finished" : "Preview paused";
+  });
+  audio.addEventListener("ended", () => {
+    if (frame) return;
+    station.dataset.playing = "false";
+    showPreviewControl(false);
+    status.textContent = "Preview finished";
+  });
+  audio.addEventListener("error", () => {
+    if (frame || !audio.hasAttribute("src")) return;
+    station.dataset.playing = "false";
+    showPreviewControl(false);
+    status.textContent = "The preview couldn’t play. Try Play full video.";
+  });
+  function close() {
+    audio.pause();
+    if (audio.hasAttribute("src")) {
+      audio.removeAttribute("src");
+      audio.load();
+    }
+    closeVideo();
+    showPreviewControl(false);
+  }
+  showPreviewControl(false);
+  deck.addEventListener("click", hasPreview ? playPreview : toggleVideo);
+  full.addEventListener("click", toggleVideo);
+  station.addEventListener("radio:close", close);
+  window.addEventListener("pagehide", close);
+}
