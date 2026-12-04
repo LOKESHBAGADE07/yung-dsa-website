@@ -10,6 +10,14 @@ def check_v2(browser, base):
             cards = page.locator("#gallery .record-link")
             expect(cards).to_have_count(6)
             expect(cards.first).to_have_attribute("href", "https://www.youtube.com/watch?v=D72IGt5CYl4")
+            portrait = page.locator("#hero .shield-stage > img")
+            expect(portrait).to_have_attribute("alt", "Fan artwork of Yung DSA facing the camera in a gold mirrored visor")
+            if page.evaluate("Boolean(document.createElement('video').canPlayType('video/mp4'))"):
+                film = page.locator("#hero .lens-window video")
+                page.get_by_role("button", name="Pause visor video").click()
+                expect(film).to_have_js_property("paused", True)
+                page.get_by_role("button", name="Play visor video").click()
+                expect(film).to_have_js_property("paused", False)
             expect(page.locator(".fan-byline a")).to_have_attribute("href", "https://www.linkedin.com/in/lokeshbagade/")
             expect(page.locator("#about h2")).to_have_text("Straight Outta Yerwada — Pune 06 to the Main Stage")
             expect(page.locator("#about img")).to_have_count(3)
@@ -29,8 +37,14 @@ def check_v2(browser, base):
                 const asset = new Image();
                 asset.src = image.currentSrc || image.src;
                 await asset.decode();
+                const sleeve = image.closest("[data-record-print]");
+                const neighbour = image.closest("section").querySelector("img[src$='modus-operandi-800.webp']").closest("[data-record-print]");
+                const sameSize = Math.abs(sleeve.offsetHeight - neighbour.offsetHeight) <= 1;
                 return asset.naturalWidth === 1280 && asset.naturalHeight === 720 &&
-                    getComputedStyle(image).objectFit === 'contain';
+                    getComputedStyle(image).objectFit === 'contain' && sameSize &&
+                    image.clientWidth / sleeve.clientWidth > 0.93 &&
+                    Math.abs(image.clientHeight - image.clientWidth * 9 / 16) <= 1 &&
+                    getComputedStyle(sleeve, '::before').backgroundImage.includes('toaster-soundtrack.webp');
             }""")
             if width == 1440:
                 panel = page.locator("[data-footer-panel]").bounding_box()
@@ -66,6 +80,7 @@ def check_v2(browser, base):
             page = context.new_page()
             page.goto(base + "/v2/")
             expect(page.locator("#plain h1")).to_have_text("Yung DSA")
+            expect(page.locator("#plain footer")).to_contain_text("AI-assisted fan artwork")
             expect(page.locator("#plain .plain-record")).to_have_count(6)
             expect(page.locator("#plain .plain-origin h2")).to_contain_text("Straight Outta Yerwada")
             expect(page.locator("#plain a[href='/bigg-boss-20/#episode-87-rap']")).to_be_visible()

@@ -140,7 +140,7 @@ function SectionNavigation() {
 }
 function Guide() {
   const stillOnly = Boolean(navigator.connection?.saveData);
-  const portrait = document.querySelector(".plain-hero img")?.currentSrc || artist.photo;
+  const portrait = document.querySelector(".plain-hero img")?.currentSrc || "/v2/assets/yung-shield-1122.webp";
   usePortraitMotion(stillOnly);
   return el("div", {className: "relative isolate min-h-svh flex flex-col bg-background text-foreground"},
     el(SectionNavigation),
@@ -153,10 +153,10 @@ function Guide() {
         title: "Yung DSA", ariaLabel: "Yung DSA, independent fan guide",
         description: "Harsh Vijay Machare. Marathi rap from Yerwada, Pune 06. Follow the records, the streetwear and his Bigg Boss 20 story.",
         cardText: linkLine("A sitar hook opens Yeda Yung, his 2024 breakout.", "Play Yeda Yung", tracks[3].href),
-        signatureText: "Harsh Machare", imageSrc: portrait, imageAlt: "Yung DSA in a black shirt and sunglasses",
-        diffuseSrc: portrait, depthSrc: "/v2/assets/portrait-depth.png", alphaSrc: "/v2/assets/portrait-alpha.png",
-        lensMaskSrc: "/v2/assets/lens-mask.png", lensTintSrc: "/v2/assets/lens-tint.png", lensLogoSrc: null,
-        reflectionSrc: "/v2/assets/lens-poster.webp", reflectionVideoSrc: stillOnly ? null : "/v2/assets/yerwada-reflection.mp4",
+        signatureText: "Harsh Machare", imageSrc: portrait,
+        imageAlt: "Fan artwork of Yung DSA facing the camera in a gold mirrored visor",
+        // The transparent cutout and its live lens share one coordinate system.
+        diffuseSrc: null, depthSrc: null, alphaSrc: null,
         wordmarkSrcs: ["/v2/assets/wordmark-yung.svg", "/v2/assets/wordmark-dsa.svg"],
         cardImageSrc: tracks[3].imageSrc, cardImageAlt: tracks[3].imageAlt,
       }),

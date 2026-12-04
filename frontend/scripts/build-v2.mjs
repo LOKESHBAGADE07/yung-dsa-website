@@ -41,7 +41,7 @@ const data = {
   latest: {title: latest.headline, date: latest.date, href: `/bigg-boss-20/#${latest.id}`},
   story: {
     title: "Straight Outta Yerwada — Pune 06 to the Main Stage",
-    summary: "Harsh was working at a BPO when Yeda Yung took off. He told Rolling Stone India that the song let him leave his job and make music full-time.",
+    summary: "Harsh Machare worked at a BPO in Pune. Straight Outta Yerwada (2023) put his neighbourhood on record. When Yeda Yung took off in 2024, he left the BPO to make music full-time.",
     source: artist.photoSource, fachadiInterview: editorial.sources.interview,
   },
   episodes: {firstCaptain: episodeUrl("episode-5"), family: episodeUrl("episode-86"), rap: episodeUrl("episode-87-rap")},
@@ -54,7 +54,9 @@ writeFileSync(path.join(output, "catalog.js"), `// Generated from the release, e
 const escape = value => String(value).replace(/[&<>"']/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[ch]));
 const records = tracks.map(track => {
   const srcset = track.imageWidth === 800 ? ` srcset="${track.imageSrc} 800w, ${track.imageSrc.replace("-800.", "-1600.")} 1600w" sizes="(max-width: 600px) 90vw, 20rem"` : "";
-  return `<a class="plain-record" href="${escape(track.href)}"><img src="${track.imageSrc}"${srcset} width="${track.imageWidth}" height="${track.imageHeight}" loading="lazy" alt=""><span>${escape(track.title)}</span><small>${track.year} · Watch on YouTube</small></a>`;
+  const image = `<img src="${track.imageSrc}"${srcset} width="${track.imageWidth}" height="${track.imageHeight}" loading="lazy" alt="">`;
+  const artwork = track.title === "Goni Mein Paisa" ? `<div class="film-sleeve">${image}</div>` : image;
+  return `<a class="plain-record" href="${escape(track.href)}">${artwork}<span>${escape(track.title)}</span><small>${track.year} · Watch on YouTube</small></a>`;
 }).join("\n");
 const coverCredits = tracks.map(track => `<a href="${escape(track.imageSource)}">${escape(track.title)}</a>`).join(" · ");
 const template = readFileSync(path.join(root, "src/v2-preview.html"), "utf8");
