@@ -15,22 +15,51 @@ def check_radio(page):
         clip = io.BytesIO()
         with wave.open(clip, "wb") as sample:
             sample.setparams((1, 1, 8000, 0, "NONE", "uncompressed"))
-            sample.writeframes(bytes([128]) * 64000)
-        page.route("https://audio-ssl.itunes.apple.com/**", lambda route: route.fulfill(
-            content_type="audio/wav", body=clip.getvalue()))
+            sample.writeframes(bytes([128]) * 8000 * 45)
+        data = clip.getvalue()
+
+        def serve_clip(route):
+            requested = route.request.headers.get("range")
+            headers = {"Content-Type": "audio/wav", "Accept-Ranges": "bytes"}
+            if not requested:
+                route.fulfill(headers=headers, body=data)
+                return
+            first, last = requested.removeprefix("bytes=").split("-", 1)
+            start, stop = int(first), min(int(last or len(data) - 1), len(data) - 1)
+            headers["Content-Range"] = f"bytes {start}-{stop}/{len(data)}"
+            route.fulfill(status=206, headers=headers, body=data[start:stop + 1])
+
+        page.route("https://audio-ssl.itunes.apple.com/**", serve_clip)
         preview = station.get_by_role("button", name="Play 30s preview · Hood Talk")
         preview.focus()
         page.keyboard.press("Enter")
         expect(station).to_have_attribute("data-playing", "true")
+        audio = station.locator("audio")
+        cue = float(station.get_attribute("data-start"))
+        end = cue + float(station.get_attribute("data-duration"))
+        assert cue == 6.2 and end == 36.2
+        assert cue <= audio.evaluate("a => a.currentTime") < cue + 2
+        audio.evaluate("a => { a.currentTime = 12; }")
         station.get_by_role("button", name="Pause preview · Hood Talk").click()
-        expect(station.locator("audio")).to_have_js_property("paused", True)
+        expect(audio).to_have_js_property("paused", True)
         expect(station).to_have_attribute("data-playing", "false")
+        preview.click()
+        expect(station).to_have_attribute("data-playing", "true")
+        assert audio.evaluate("a => a.currentTime") >= 12
+        audio.evaluate("(a, end) => { a.currentTime = end - 0.2; }", end)
+        expect(station.locator(".radio-status")).to_have_text("Preview finished")
+        expect(audio).to_have_js_property("paused", True)
+        preview.click()
+        expect(station).to_have_attribute("data-playing", "true")
+        assert cue <= audio.evaluate("a => a.currentTime") < cue + 2
     page.route("https://www.youtube-nocookie.com/embed/**", lambda route: route.fulfill(
         content_type="text/html", body="<title>Official player test</title>"))
     station.get_by_role("button", name="Play full video").click()
     frame = station.locator("iframe")
     expect(frame).to_be_visible()
     assert "/embed/D72IGt5CYl4?autoplay=1" in frame.get_attribute("src")
+    assert "start=" not in frame.get_attribute("src")
+    expect(station.locator("audio")).to_have_js_property("paused", True)
     station.get_by_role("button", name="Close video").click()
     expect(frame).to_have_count(0)
 
@@ -43,6 +72,12 @@ def check_v2(browser, base):
             cards = page.locator("#gallery .record-link")
             expect(cards).to_have_count(6)
             expect(cards.first).to_have_attribute("href", "https://www.youtube.com/watch?v=D72IGt5CYl4")
+            featured = page.locator("#hero .hero-release-art")
+            expect(featured).to_have_attribute("href", "#radio")
+            expect(featured).to_be_in_viewport()
+            expect(featured.locator("img")).to_have_attribute("alt", "Hood Talk by Yung DSA, official release artwork")
+            assert "hood-talk-" in featured.locator("img").evaluate("img => img.currentSrc")
+            expect(page.locator("meta[name=robots]")).to_have_attribute("content", "noindex, follow")
             portrait = page.locator("#hero .shield-stage > img")
             expect(portrait).to_have_attribute("alt", "Fan artwork of Yung DSA facing the camera in a gold mirrored visor")
             if page.evaluate("Boolean(document.createElement('video').canPlayType('video/mp4'))"):
@@ -67,17 +102,25 @@ def check_v2(browser, base):
                 }""")
             poster = page.locator("#gallery img[src$='goni-mein-paisa.webp']").first
             assert poster.evaluate("""async image => {
-                const asset = new Image();
-                asset.src = image.currentSrc || image.src;
-                await asset.decode();
                 const sleeve = image.closest("[data-record-print]");
                 const neighbour = image.closest("section").querySelector("img[src$='modus-operandi-800.webp']").closest("[data-record-print]");
-                const sameSize = Math.abs(sleeve.offsetHeight - neighbour.offsetHeight) <= 1;
-                return asset.naturalWidth === 1280 && asset.naturalHeight === 720 &&
-                    getComputedStyle(image).objectFit === 'contain' && sameSize &&
-                    image.clientWidth / sleeve.clientWidth > 0.93 &&
-                    Math.abs(image.clientHeight - image.clientWidth * 9 / 16) <= 1 &&
-                    getComputedStyle(sleeve, '::before').backgroundImage.includes('toaster-soundtrack.webp');
+                const insert = image.closest(".record-insert");
+                const art = [...insert.querySelectorAll("img")];
+                const dimensions = await Promise.all(art.map(async img => {
+                    const asset = new Image();
+                    asset.src = img.currentSrc || img.src;
+                    await asset.decode();
+                    return [asset.naturalWidth, asset.naturalHeight];
+                }));
+                const layers = card => [...card.querySelectorAll(':scope > div[aria-hidden="true"]')];
+                return dimensions[0][0] === dimensions[0][1] && dimensions[1].join("/") === "1280/720" &&
+                    art.every(img => getComputedStyle(img).objectFit === "contain") &&
+                    insert.offsetLeft > 0 && insert.offsetTop > 0 &&
+                    insert.offsetTop + insert.offsetHeight < sleeve.clientHeight &&
+                    Math.abs(sleeve.offsetHeight - neighbour.offsetHeight) <= 1 &&
+                    sleeve.className === neighbour.className && layers(sleeve).length === 6 &&
+                    layers(sleeve).every((layer, i) => getComputedStyle(layer).display !== "none" &&
+                        layer.style.cssText === layers(neighbour)[i].style.cssText);
             }""")
             if width == 1440:
                 panel = page.locator("[data-footer-panel]").bounding_box()
@@ -124,6 +167,9 @@ def check_v2(browser, base):
             page = context.new_page()
             page.goto(base + "/v2/")
             expect(page.locator("#plain h1")).to_have_text("Yung DSA")
+            featured = page.locator(".plain-featured")
+            expect(featured).to_have_attribute("href", "#radio")
+            expect(featured.locator("img")).to_have_attribute("src", "/v2/assets/hood-talk-384.webp")
             expect(page.locator("#plain footer")).to_contain_text("AI-assisted fan artwork")
             expect(page.locator("#plain .plain-record")).to_have_count(6)
             expect(page.locator("#plain .plain-origin h2")).to_contain_text("Straight Outta Yerwada")
@@ -131,6 +177,6 @@ def check_v2(browser, base):
             expect(page.locator("#motion > *")).to_have_count(0)
             if options.get("java_script_enabled") is False:
                 expect(page.locator("#radio [data-radio-toggle]")).to_have_attribute(
-                    "href", "https://www.youtube.com/watch?v=D72IGt5CYl4")
+                    "href", "https://www.youtube.com/watch?v=D72IGt5CYl4&t=8s")
             else:
                 check_radio(page)

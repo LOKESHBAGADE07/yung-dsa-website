@@ -75,9 +75,19 @@ export default {
       "imageWidth": 1280,
       "imageHeight": 720,
       "imageSource": "https://www.youtube.com/watch?v=0fb4zmzR2JA",
-      "href": "https://www.youtube.com/watch?v=0fb4zmzR2JA"
+      "href": "https://www.youtube.com/watch?v=0fb4zmzR2JA",
+      "companion": {
+        "src": "/v2/assets/toaster-soundtrack.webp",
+        "alt": "Toaster soundtrack cover"
+      }
     }
   ],
+  "featured": {
+    "title": "Hood Talk",
+    "alt": "Hood Talk by Yung DSA, official release artwork",
+    "src": "/v2/assets/hood-talk-384.webp",
+    "srcSet": "/v2/assets/hood-talk-384.webp 384w, /v2/assets/hood-talk-800.webp 800w"
+  },
   "latest": {
     "title": "Yung DSA and Rohit discuss Scout’s conversation with Gullu",
     "date": "2026-12-02",

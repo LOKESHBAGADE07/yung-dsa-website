@@ -21,7 +21,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d7a957;outline-offset:4p
 .mobile-credit{display:none}
 #plain{color:#f8f1e4;background:#17130f;min-height:100svh;font:500 1rem/1.55 Manrope,sans-serif}
 .plain-hero{position:relative;isolation:isolate;min-height:min(81svh,54rem);background:#dbd2c0 url("./assets/tex-pebble-1600.webp") center/480px;background-blend-mode:soft-light;display:flex;align-items:flex-end;padding:clamp(1.5rem,7vw,7rem);overflow:hidden;color:#211b14}
-.plain-hero img{position:absolute;right:5%;bottom:-12%;width:auto;height:108%;max-width:67%;object-fit:contain;object-position:right bottom}
+.plain-hero > img{position:absolute;right:5%;bottom:-12%;width:auto;height:108%;max-width:67%;object-fit:contain;object-position:right bottom}
 .plain-heading{position:relative;z-index:1;max-width:48%}.plain-heading h1{text-transform:uppercase;font:400 clamp(4.6rem,15vw,14rem)/.88 "League Gothic",Impact,sans-serif}
 .plain-heading>span{font:400 2.5rem/1 "Mrs Saint Delafield",cursive;color:#68501e}.plain-heading p,.plain-heading a{display:block;margin-top:.8rem}
 .plain-body{max-width:70rem;margin:auto;padding:clamp(1.5rem,5vw,5rem)}.plain-body h2{margin:3rem 0 1.25rem}.plain-body footer{margin-top:3rem}
@@ -31,7 +31,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d7a957;outline-offset:4p
   .fan-byline{top:4.1rem;font-size:.75rem}.mobile-credit{display:block;text-align:center;background:#15120f;color:#f5ecdc;padding:1rem .7rem;font:.85rem/1.5 Manrope,sans-serif}
   .record-link span{opacity:1;transform:none;font-size:.78rem}
   #gallery button,#services button{position:relative}#gallery button::after,#services button::after{content:"";position:absolute;inset:-11px -4px}
-  .plain-hero{min-height:90svh;display:grid;grid-template-rows:auto 1fr;padding-bottom:0}.plain-heading{align-self:start;max-width:100%}.plain-hero img{position:relative;inset:auto;width:100%;height:min(66svh,105vw);max-width:none;align-self:end;object-position:center bottom}
+  .plain-hero{min-height:90svh;display:grid;grid-template-rows:auto 1fr;padding-bottom:0}.plain-heading{align-self:start;max-width:100%}.plain-hero > img{position:relative;inset:auto;width:100%;height:min(66svh,105vw);max-width:none;align-self:end;object-position:center bottom}
 }
 @media(max-width:370px){.fan-byline{font-size:.7rem}#hero section>div:last-child{top:5.8rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -136,57 +136,57 @@ a:focus-visible,button:focus-visible{outline:2px solid #d7a957;outline-offset:4p
 #gallery [data-record-print], #hero [data-record-print] {
   background: linear-gradient(150deg, #292219, #100d0b 55%, #2b2116);
 }
-#gallery [data-record-print] img, #hero [data-record-print] img,
-#gallery img[src$="goni-mein-paisa.webp"] {
+#gallery [data-record-print] img, #hero [data-record-print] img {
   object-fit: contain;
   filter: none;
 }
-/* The soundtrack sleeve and the uncropped 16:9 still share a full-height record.
-   Keep the play control off the film title and both marks on the video poster. */
-:is(#gallery [data-record-print]:has(> img[src$="goni-mein-paisa.webp"]), .film-sleeve) {
+/* Two original prints sit inside the common gold aperture. All six frame
+   layers, their hover lighting and the play badge remain shared by every card. */
+.record-insert {
+  position: absolute;
+  inset: 6% 13.5% 17% 7%;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: 2px;
-  padding: 3px;
-  overflow: hidden;
-  border: 3px ridge #ddb969;
-  border-radius: 3% / 2%;
-  background: linear-gradient(135deg, #f9de94 0%, #6b4b1a 38%, #17110c 50%, #ae8440 79%, #e7c98a);
+  grid-template-rows: minmax(0, 16fr) minmax(0, 9fr);
+  gap: 1.4%;
 }
-:is(#gallery [data-record-print]:has(> img[src$="goni-mein-paisa.webp"]), .film-sleeve)::before {
-  content: "";
-  display: block;
-  min-height: 0;
-  background: url("./assets/toaster-soundtrack.webp") center / contain no-repeat, #211910;
-}
-#gallery [data-record-print]:has(> img[src$="goni-mein-paisa.webp"]) > div { display: none; }
-.plain-record img { aspect-ratio: 1; object-fit: contain; background: #14110f; }
-#gallery [data-record-print] > img[src$="goni-mein-paisa.webp"], .plain-record .film-sleeve img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: contain;
-  padding: 0;
-  border: 0;
-}
-.film-sleeve { width: 100%; aspect-ratio: 1036 / 1519; }
-#gallery [data-record-print]:has(> img[src$="goni-mein-paisa.webp"]) + .record-link { place-items: start end; }
-#gallery [data-record-print]:has(> img[src$="goni-mein-paisa.webp"]) + .record-link span {
+.record-insert img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.plain-sleeve {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 1.85rem;
-  height: 1.85rem;
-  padding: 0;
-  margin: .55rem;
-  font-size: 0;
-  border: 1px solid #e9d19a;
+  aspect-ratio: 1;
+  background: #17140f;
+  border: 2px solid #b5914c;
 }
-#gallery [data-record-print]:has(> img[src$="goni-mein-paisa.webp"]) + .record-link span::after {
-  content: "";
-  margin-left: .14rem;
-  border-left: .55rem solid #fff3d2;
-  border-block: .34rem solid transparent;
+.plain-record .plain-sleeve img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; border: 0; }
+.plain-sleeve .record-insert { inset: 4%; }
+.hero-release-art { display: block; width: 100%; height: 100%; border-radius: 3%; }
+#hero [data-hero-release] p strong, #hero [data-hero-release] p a { display: block; }
+#hero [data-hero-release] p strong { font-weight: 800; }
+#hero [data-hero-release] p a { margin-top: .18em; }
+.plain-heading .plain-featured {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+}
+.plain-featured img { width: 3.2rem; height: 3.2rem; border: 1px solid #90743a; }
+@media (max-width: 879px) {
+  #hero [data-hero-release] {
+    inset: auto auto max(1rem,env(safe-area-inset-bottom)) var(--gutter);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: .65rem;
+    width: auto;
+    max-width: calc(100% - var(--gutter) * 2);
+    padding: .35rem .8rem .35rem .35rem;
+    color: #f6eddb;
+    border-radius: .35rem;
+    background: #17140ff0;
+  }
+  #hero [data-hero-release] > div:first-child { height: auto; }
+  #hero [data-hero-card] { width: clamp(2.5rem,10.8vw,3.5rem); }
+  #hero [data-hero-release] p { color: inherit; font-size: .87rem; line-height: 1.25; }
 }
 .plain-story img { display: block; width: min(100%, 52rem); height: auto; margin: 1.2rem 0; }
 .plain-origin p { max-width: 60ch; }
@@ -407,30 +407,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #d7a957;outline-offset:4p
   #cta li[data-strip-open] img { object-fit: contain; }
   .strip-destination > span { opacity: 1; transform: none; }
 }
-#gallery [data-record-print]:has(> img[src$="goni-mein-paisa.webp"])::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(114deg, transparent 26%, #fce1a322 41%, transparent 55%) 120% 0 / 230% 100%;
-  opacity: 0;
-  transition: background-position .55s, opacity .25s;
-}
-#gallery *:has(> .record-link:is(:hover,:focus-visible)) > [data-record-print]::after {
-  opacity: 1;
-  background-position: 0 0;
-}
-#gallery [data-record-print]:has(> img[src$="goni-mein-paisa.webp"]) + .record-link span {
-  display: inline-flex;
-  gap: .35em;
-  width: auto;
-  height: auto;
-  padding: .35em .65em;
-  margin: 4%;
-  font-size: clamp(.62rem, 1.1vw, .82rem);
-}
-#gallery [data-record-print]:has(> img[src$="goni-mein-paisa.webp"]) + .record-link span::after { display: none; }
-
 .record-station {
   position: relative;
   isolation: isolate;
@@ -457,6 +433,8 @@ a:focus-visible,button:focus-visible{outline:2px solid #d7a957;outline-offset:4p
   font: 400 clamp(4.3rem,8.3vw,8.6rem)/.9 "League Gothic", Impact, sans-serif;
   overflow-wrap: anywhere;
 }
+.radio-context { margin-top: .65rem; color: #e1c78d; font: 600 .91rem/1.45 Manrope,sans-serif; }
+.radio-context a { text-decoration: underline; text-underline-offset: .2em; }
 .radio-release { color: #e6d8bf; font: 700 .98rem/1.45 Manrope, sans-serif; }
 .radio-note { max-width: 35ch; margin-top: .75rem; color: #d0c7b7; font: 500 1rem/1.55 Manrope, sans-serif; }
 .radio-source { display: inline-block; margin-top: 1.05rem; color: #f0cd82; font: 650 .91rem/1.5 Manrope, sans-serif; text-decoration: underline; text-underline-offset: .25em; }

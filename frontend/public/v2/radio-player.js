@@ -15,6 +15,11 @@ export function enableRecordPlayer(station) {
   const status = station.querySelector(".radio-status");
   const videoPanel = station.querySelector(".radio-video");
   const videoSlot = station.querySelector(".radio-player");
+  const watchLink = videoPanel.querySelector("a");
+  const fullUrl = watchLink.href;
+  const hookUrl = station.querySelector("[data-radio-toggle]").href;
+  const cue = Number(station.dataset.start) || 0;
+  const end = cue + Number(duration);
   const full = buttonFrom(station.querySelector("[data-full-video]"));
   const deck = buttonFrom(station.querySelector("[data-radio-toggle]"));
   const label = deck.querySelector("[data-radio-label]");
@@ -27,6 +32,7 @@ export function enableRecordPlayer(station) {
   let frame;
   let handshake;
   let timeout;
+  let previewFinished = false;
 
   function showPreviewControl(playing) {
     const action = playing ? "Pause preview" : "Play " + duration + "s preview";
@@ -73,7 +79,7 @@ export function enableRecordPlayer(station) {
     const message = messages[state] || "Press play in the video to listen.";
     if (status.textContent !== message) status.textContent = message;
   }
-  function toggleVideo() {
+  function toggleVideo(start = 0) {
     if (frame) { closeVideo(); return; }
     audio.pause();
     showPreviewControl(false);
@@ -86,6 +92,8 @@ export function enableRecordPlayer(station) {
     frame.referrerPolicy = "strict-origin-when-cross-origin";
     const src = new URL("/embed/" + videoId, playerOrigin);
     src.search = new URLSearchParams({autoplay: "1", playsinline: "1", rel: "0", enablejsapi: "1", origin: location.origin});
+    if (start) src.searchParams.set("start", String(start));
+    watchLink.href = start ? hookUrl : fullUrl;
     frame.src = src.href;
     const listen = () => send({event: "listening"});
     frame.addEventListener("load", event => {
@@ -111,15 +119,37 @@ export function enableRecordPlayer(station) {
   function playPreview() {
     if (frame) closeVideo();
     if (!audio.paused) { audio.pause(); return; }
-    if (!audio.src || audio.error) audio.src = preview;
-    if (audio.ended) audio.currentTime = 0;
+    if (!audio.src || audio.error) {
+      audio.src = preview + "#t=" + cue + "," + end;
+      audio.currentTime = cue;
+    } else if (previewFinished || audio.ended || audio.currentTime < cue || audio.currentTime >= end) {
+      audio.currentTime = cue;
+    }
+    previewFinished = false;
     status.textContent = "Loading preview…";
     audio.play().catch(error => {
       if (frame || error.name === "AbortError") return;
       showPreviewControl(false);
-      status.textContent = "The preview couldn’t play. Try Play full video.";
+      showAudioFallback();
     });
   }
+  function showAudioFallback() {
+    const link = document.createElement("a");
+    link.href = hookUrl;
+    link.textContent = "Open the track on YouTube.";
+    status.replaceChildren("The audio preview couldn’t play. ", link);
+  }
+  function finishPreview() {
+    if (frame || previewFinished) return;
+    previewFinished = true;
+    audio.pause();
+    station.dataset.playing = "false";
+    showPreviewControl(false);
+    status.textContent = "Preview finished";
+  }
+  audio.addEventListener("timeupdate", () => {
+    if (!audio.paused && audio.currentTime >= end) finishPreview();
+  });
   audio.addEventListener("playing", () => {
     if (frame) return;
     station.dataset.playing = "true";
@@ -127,22 +157,18 @@ export function enableRecordPlayer(station) {
     status.textContent = "Now playing · " + track + " preview";
   });
   audio.addEventListener("pause", () => {
-    if (frame) return;
+    if (frame || previewFinished || !audio.hasAttribute("src")) return;
+    if (audio.ended || audio.currentTime >= end - 0.02) { finishPreview(); return; }
     station.dataset.playing = "false";
     showPreviewControl(false);
-    status.textContent = audio.ended ? "Preview finished" : "Preview paused";
+    status.textContent = "Preview paused";
   });
-  audio.addEventListener("ended", () => {
-    if (frame) return;
-    station.dataset.playing = "false";
-    showPreviewControl(false);
-    status.textContent = "Preview finished";
-  });
+  audio.addEventListener("ended", finishPreview);
   audio.addEventListener("error", () => {
     if (frame || !audio.hasAttribute("src")) return;
     station.dataset.playing = "false";
     showPreviewControl(false);
-    status.textContent = "The preview couldn’t play. Try Play full video.";
+    showAudioFallback();
   });
   function close() {
     audio.pause();
@@ -154,8 +180,8 @@ export function enableRecordPlayer(station) {
     showPreviewControl(false);
   }
   showPreviewControl(false);
-  deck.addEventListener("click", hasPreview ? playPreview : toggleVideo);
-  full.addEventListener("click", toggleVideo);
+  deck.addEventListener("click", hasPreview ? playPreview : () => toggleVideo(Number(station.dataset.videoStart)));
+  full.addEventListener("click", () => toggleVideo());
   station.addEventListener("radio:close", close);
   window.addEventListener("pagehide", close);
 }

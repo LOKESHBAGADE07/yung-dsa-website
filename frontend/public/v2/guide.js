@@ -7,7 +7,7 @@ import { YerwadaStory } from "./yerwada-story.js";
 import { usePortraitMotion } from "./portrait-motion.js";
 
 const el = React.createElement;
-const { artist, tracks, products, latest, story, episodes } = data;
+const { artist, tracks, products, latest, story, episodes, featured } = data;
 const editorLink = () => el("a", {href: artist.editor}, "Lokesh Bagade");
 const paper = "/v2/assets/pune-06-print.webp";
 const captainPhoto = "/v2/assets/captains-chair.webp";
@@ -63,7 +63,7 @@ const features = [
       : {src: captainPhoto, alt: "Archive photograph from Yung DSA’s first captaincy"},
       {src: premierePhoto, alt: "Colors TV’s premiere portrait of Harsh Machare"}], kind: "pair"},
   {title: "06 Fit Check",
-    description: linkLine("Pair a shield frame with relaxed denim. The guide lists similar styles and Indian retailers.", "Build a Fit Check", "/style/fit-check/"),
+    description: el(React.Fragment, null, "Explore the ", openGuide("goggles and sunglasses guide", "/style/goggles-sunglasses/"), ", read the ", openGuide("clothing brand and company FAQ", "/style/hoodies-brand/"), " or ", openGuide("build a Fit Check", "/style/fit-check/"), "."),
     images: products.map((product, index) => ({src: "/v2/assets/" + ["shield", "denim"][index] + ".webp", alt: product.title + " · similar-style pick"})), kind: "pair"},
   {title: "Pune 06 fan wallpaper",
     description: linkLine("An original typographic lock screen inspired by Yerwada.", "Download the fan wallpaper", "/wallpapers/"),
@@ -154,7 +154,7 @@ function SectionNavigation() {
 }
 function Guide() {
   const stillOnly = Boolean(navigator.connection?.saveData);
-  const portrait = document.querySelector(".plain-hero img")?.currentSrc || "/v2/assets/yung-shield-1122.webp";
+  const portrait = document.querySelector(".plain-hero > img")?.currentSrc || "/v2/assets/yung-shield-1122.webp";
   usePortraitMotion(stillOnly);
   return el("div", {className: "relative isolate min-h-svh flex flex-col bg-background text-foreground"},
     el(SectionNavigation),
@@ -166,13 +166,14 @@ function Guide() {
       scene("hero", "contents", Portrait, {
         title: "Yung DSA", ariaLabel: "Yung DSA, independent fan guide",
         description: "Harsh Vijay Machare. Marathi rap from Yerwada, Pune 06. Follow the records, the streetwear and his Bigg Boss 20 story.",
-        cardText: linkLine("A sitar hook opens Yeda Yung, his 2024 breakout.", "Play Yeda Yung", tracks[3].href),
+        cardText: el(React.Fragment, null, el("strong", null, featured.title), openGuide("Listen on Pune 06 Radio", "#radio")),
         signatureText: "Harsh Machare", imageSrc: portrait,
         imageAlt: "Fan artwork of Yung DSA facing the camera in a gold mirrored visor",
         // The transparent cutout and its live lens share one coordinate system.
         diffuseSrc: null, depthSrc: null, alphaSrc: null,
         wordmarkSrcs: ["/v2/assets/wordmark-yung.svg", "/v2/assets/wordmark-dsa.svg"],
-        cardImageSrc: tracks[3].imageSrc, cardImageAlt: tracks[3].imageAlt,
+        cardImageSrc: featured.src, cardImageSrcSet: featured.srcSet || undefined,
+        cardImageAlt: featured.alt, cardHref: "#radio",
       }),
       scene("gallery", "contents [--fog:var(--background)]", Records, {title: "Discography & key releases", items: tracks, gold: true, scopeWipe: true, mobileFlow: true, syncYears: true}),
       scene("about", "[--fog:var(--background)]", Story, {

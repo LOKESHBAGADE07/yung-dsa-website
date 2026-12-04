@@ -8,7 +8,7 @@ export function usePortraitMotion(stillOnly) {
     const photo = hero?.querySelector('img[src*="/yung-shield-"]');
     if (!photo) return;
     const stage = photo.parentElement;
-    const source = document.querySelector(".plain-hero img");
+    const source = document.querySelector(".plain-hero > img");
     photo.sizes = source.sizes;
     photo.srcset = source.srcset;
     stage.classList.add("shield-stage");

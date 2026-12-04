@@ -30,10 +30,13 @@ export const latestRelease = {
   year: "2026",
   youtubeId: "D72IGt5CYl4",
   detail: "Released on 20 November 2026, Hood Talk pairs Yung DSA’s Yerwada references with production by Starboibeatz.",
+  guide: { href: "/slang-guide/#hood-talk", label: "The Yerwada references in Hood Talk" },
+  hook: { label: "Jai Shambhu Jai Shankar", videoStart: 8 },
   appleMusic: "https://music.apple.com/us/album/hood-talk-single/6834405615",
   preview: {
+    start: 6.2,
     seconds: 30,
-    stream: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/31/87/f5/3187f533-8413-9926-ebaa-fc0c0265d4e9/mzaf_9063235971390634200.plus.aac.p.m4a",
+    stream: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/31/87/f5/3187f533-8413-9926-ebaa-fc0c0265d4e9/mzaf_11829805395716906496.plus.aac.ep.m4a",
     store: "https://music.apple.com/in/album/hood-talk/6834405615?i=6834405621&app=itunes",
   },
 };
