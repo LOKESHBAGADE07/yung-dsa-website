@@ -68,7 +68,7 @@ def check_v2(browser, base):
     for width in (320, 1440):
         with browser.new_context(viewport={"width": width, "height": 850}) as context:
             page = context.new_page()
-            page.goto(base + "/v2/", wait_until="domcontentloaded")
+            page.goto(base + "/", wait_until="domcontentloaded")
             cards = page.locator("#gallery .record-link")
             expect(cards).to_have_count(6)
             expect(cards.first).to_have_attribute("href", "https://www.youtube.com/watch?v=D72IGt5CYl4")
@@ -77,7 +77,7 @@ def check_v2(browser, base):
             expect(featured).to_be_in_viewport()
             expect(featured.locator("img")).to_have_attribute("alt", "Hood Talk by Yung DSA, official release artwork")
             assert "hood-talk-" in featured.locator("img").evaluate("img => img.currentSrc")
-            expect(page.locator("meta[name=robots]")).to_have_attribute("content", "noindex, follow")
+            expect(page.locator('meta[name=robots][content*="noindex"]')).to_have_count(0)
             portrait = page.locator("#hero .shield-stage > img")
             expect(portrait).to_have_attribute("alt", "Fan artwork of Yung DSA facing the camera in a gold mirrored visor")
             if page.evaluate("Boolean(document.createElement('video').canPlayType('video/mp4'))"):
@@ -131,7 +131,7 @@ def check_v2(browser, base):
             menu = page.get_by_role("button", name="Menu", exact=True)
             menu.click()
             page.locator("ul a[href='#gallery']").filter(visible=True).first.click()
-            expect(page).to_have_url(base + "/v2/#gallery")
+            expect(page).to_have_url(base + "/#gallery")
             expect(page.locator("#gallery section").first).to_be_in_viewport()
             if width == 320:
                 selector = page.get_by_role("button", name="Fachadi", exact=True)
@@ -139,7 +139,7 @@ def check_v2(browser, base):
                 expect(selector).to_have_attribute("aria-current", "true")
             menu.click()
             page.locator("ul a[href='#about']").filter(visible=True).first.click()
-            expect(page).to_have_url(base + "/v2/#about")
+            expect(page).to_have_url(base + "/#about")
             if width == 1440:
                 # At the anchor, the opening dots have resolved into readable type.
                 line = page.locator("#about [data-quote-line]").last
@@ -154,7 +154,7 @@ def check_v2(browser, base):
             menu.click()
             page.locator("ul a[href='#hero']").filter(visible=True).first.click()
             featured.click()
-            expect(page).to_have_url(base + "/v2/#radio")
+            expect(page).to_have_url(base + "/#radio")
             expect(page.locator("#radio")).to_be_in_viewport()
             check_radio(page)
             if width == 320:
@@ -170,7 +170,7 @@ def check_v2(browser, base):
     for options in ({"reduced_motion": "reduce"}, {"java_script_enabled": False}):
         with browser.new_context(**options) as context:
             page = context.new_page()
-            page.goto(base + "/v2/")
+            page.goto(base + "/")
             expect(page.locator("#plain h1")).to_have_text("Yung DSA")
             featured = page.locator(".plain-featured")
             expect(featured).to_have_attribute("href", "#radio")

@@ -63,12 +63,13 @@
     "zod": "3.24.4"
   },
   "scripts": {
+    "prestart": "node scripts/build-v2.mjs && node scripts/build-seo.cjs",
     "start": "craco start",
     "build": "craco build",
     "test": "craco test",
-    "prebuild": "node scripts/build-style.cjs && node scripts/build-editorial.cjs && node scripts/build-seo.cjs && node scripts/build-v2.mjs",
+    "prebuild": "node scripts/build-style.cjs && node scripts/build-editorial.cjs && node scripts/build-v2.mjs && node scripts/build-seo.cjs",
     "test:style": "node --test scripts/style.test.cjs scripts/orbit.test.cjs scripts/editorial.test.cjs",
-    "postbuild": "node scripts/prerender-home.cjs && node scripts/check-seo.cjs",
+    "postbuild": "node scripts/check-seo.cjs",
     "test:seo": "node scripts/check-seo.cjs"
   },
   "browserslist": {

@@ -99,9 +99,10 @@ test("internal style links and scripts resolve; sitemap exposes every route",()=
  }
 });
 test("new homepage entry points preserve independent identity and creator link",()=>{
- const app=fs.readFileSync(path.join(root,"src/App.js"),"utf8");
+ const app=fs.readFileSync(path.join(root,"public/index.html"),"utf8");
  for(const route of ["/style/","/style/goggles-sunglasses/","/style/baggy-lowers/","/style/looks/"]) assert.ok(app.includes('href="'+route+'"'));
- assert.ok(app.includes("Not affiliated with or endorsed by Yung DSA or his team."));
+ assert.match(app,/independent fan guide by/i);
+ assert.ok(app.includes("Yung DSA and his team have not endorsed this project."));
  assert.ok(app.includes('href="https://www.linkedin.com/in/lokeshbagade/"'));
  assert.ok(!app.includes('data-testid="booking-form"'));
 });

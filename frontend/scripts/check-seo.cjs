@@ -51,7 +51,7 @@ for(const p of pages){
  }
  for(const link of doc.querySelectorAll("a[href]")){
   const url=new URL(link.href);
-  assert.ok(link.textContent.trim()||link.getAttribute("aria-label"),"Unnamed link: "+p.path);
+  assert.ok(link.textContent.trim()||link.getAttribute("aria-label")||link.querySelector("img[alt]")?.alt.trim(),"Unnamed link: "+p.path);
   if(url.origin==="https://yungdsa.com"){
    const target=docs.get(url.pathname);
    if(!target && url.pathname==="/wallpapers/assets/pune-06-fan-wallpaper.png"){
@@ -74,17 +74,18 @@ for(const p of pages){
  }
 }
 const home=docs.get("/");
-assert.equal(home.querySelector("#root").dataset.prerendered,"true");
-const catalogue = Array.from(home.querySelectorAll('a[data-testid^="release-card-"]'));
-const songTitles = catalogue.map(card => card.querySelector("h3").textContent.trim());
-assert.ok(songTitles.length >= 13, "Keep the full selected catalogue visible before hydration");
-assert.equal(new Set(songTitles).size, songTitles.length, "Duplicate title in the selected catalogue");
-assert.equal(parseInt(home.querySelector('[data-testid="catalogue-count"]').textContent, 10), songTitles.length);
-for (const title of ["HOOD TALK", "MODUS OPERANDI", "GONI MEIN PAISA", "RADE RAPATE", "YEDA YUNG"]) {
- assert.ok(songTitles.includes(title), "Missing release: " + title);
-}
-const featuredTitles = Array.from(home.querySelectorAll('a[data-testid^="video-card-"] h3'), el => el.textContent);
-assert.deepEqual(featuredTitles, ["HOOD TALK", "FACHADI", "RADE RAPATE"]);
+assert.ok(home.querySelector('#motion') && home.querySelector('#plain'), "The homepage must serve V2 with its static fallback");
+assert.equal(home.querySelectorAll('script[type="module"][src="/v2/boot.js"]').length,1);
+assert.ok(!home.querySelector('script[src^="/static/js/"]'),"Only the V2 application should boot on the homepage");
+const catalogue = Array.from(home.querySelectorAll('.reference-releases a'));
+const songTitles = catalogue.map(card => card.querySelector("span").textContent.trim());
+assert.ok(songTitles.length >= 13, "Publish the full selected discography in the initial HTML");
+assert.equal(new Set(songTitles).size,songTitles.length);
+for (const title of ["HOOD TALK", "MODUS OPERANDI", "GONI MEIN PAISA", "RADE RAPATE", "YEDA YUNG"]) assert.ok(songTitles.includes(title));
+const featured = Array.from(home.querySelectorAll(".plain-record span"), el => el.textContent.toUpperCase());
+assert.deepEqual(featured.slice(0, 3), ["HOOD TALK", "FACHADI", "RADE RAPATE"]);
+assert.equal(home.querySelector(".plain-featured").hash, "#radio");
+assert.ok(home.querySelector("#radio [data-radio-toggle]") && home.querySelector("#radio [data-full-video]"));
 assert.ok(home.querySelector('a[href="/style/goggles-sunglasses/"]'));
 assert.ok(home.querySelector('a[href="/style/baggy-lowers/"]'));
 assert.ok(home.querySelector('a[href="https://www.linkedin.com/in/lokeshbagade/"]'));
@@ -95,7 +96,10 @@ const feedUrl = "https://yungdsa.com/bigg-boss-20/feed.xml";
 for (const doc of [home, bb]) assert.equal(doc.querySelector('link[rel="alternate"][type="application/rss+xml"]')?.href, feedUrl);
 const feed = new JSDOM(read("bigg-boss-20/feed.xml"), {contentType:"text/xml"}).window.document;
 assert.equal(feed.querySelectorAll("channel > item").length, editorial.biggBossUpdates.length);
-assert.equal(home.querySelector(".episode-update strong").textContent, editorial.biggBossUpdates[0].headline);
+const newest = editorial.biggBossUpdates[0];
+const updateLink = home.querySelector('a[href="/bigg-boss-20/#' + newest.id + '"] time')?.parentElement;
+assert.equal(updateLink?.querySelector("strong").textContent, newest.headline);
+assert.equal(updateLink?.querySelector("time").dateTime, newest.date);
 for (const [i, item] of Array.from(feed.querySelectorAll("channel > item")).entries()) {
  const update = editorial.biggBossUpdates[i];
  assert.equal(item.querySelector("guid").textContent, "https://yungdsa.com/bigg-boss-20/#" + update.id);
@@ -105,7 +109,7 @@ for (const [i, item] of Array.from(feed.querySelectorAll("channel > item")).entr
 assert.equal(home.title,editorial.homeTitle);
 assert.equal(home.querySelector('meta[name="description"]').content,editorial.homeDescription);
 for (const faq of editorial.homeFaq) {
- const card = Array.from(home.querySelectorAll('.artist-faq-list article')).find(article => article.querySelector('h3')?.textContent === faq.question);
+ const card = Array.from(home.querySelectorAll('.artist-faq-list details')).find(article => article.querySelector('summary')?.textContent === faq.question);
  assert.ok(card?.textContent.includes(faq.answer), 'FAQ absent from prerendered HTML');
  if (faq.href) assert.ok(card.querySelector('a[href="' + faq.href + '"]'), 'Missing guide in FAQ: ' + faq.question);
  if (faq.source) assert.ok(card.querySelector('a[href="' + editorial.sources[faq.source] + '"]'), 'Missing source in FAQ: ' + faq.question);
@@ -126,7 +130,7 @@ for(const p of pages){
  assert.ok(home.querySelector('footer a[href="'+p.path+'"]'),'Missing footer route '+p.path);
  if(p.path!=='/')assert.ok(home.querySelector('main a[href="'+p.path+'"]'),'Missing body route '+p.path);
 }
-const hero=home.querySelector('[data-testid="hero-image"]');
+const hero=home.querySelector('.plain-hero > img');
 const heroPreloads=Array.from(home.querySelectorAll('link[rel="preload"][as="image"]')).filter(link=>link.getAttribute("imagesrcset")===hero.getAttribute("srcset"));
 assert.equal(heroPreloads.length,1,"One matching hero image preload");
 assert.ok(home.head.contains(heroPreloads[0]),"Discover the responsive hero in the document head");
@@ -178,40 +182,7 @@ for(const file of ["404.html","robots.txt","sitemap.xml"]){
  assert.ok(!config.routes.slice(0,filePhase).some(r=>r.dest&&new RegExp(r.src).test("/"+file)));
 }
 console.log(`SEO checks passed: ${pages.length} canonical pages, static content, links, images, structured data, sitemap and 404 configuration.`);
-async function hydrateCheck(){
- const dom=new JSDOM(read("index.html"),{url:"https://yungdsa.com/",pretendToBeVisual:true});
- // jsdom lacks the native dialog methods. The browser test exercises real focus and Escape handling.
- const dialog=dom.window.HTMLDialogElement.prototype;
- if(!dialog.showModal)dialog.showModal=function(){this.setAttribute("open","");};
- if(!dialog.close)dialog.close=function(){this.removeAttribute("open");this.dispatchEvent(new dom.window.Event("close"));};
- for(const name of ["window","document","navigator","HTMLElement","HTMLIFrameElement","Node","MutationObserver"])Object.defineProperty(globalThis,name,{value:dom.window[name],configurable:true,writable:true});
- globalThis.requestAnimationFrame=dom.window.requestAnimationFrame.bind(dom.window);
- globalThis.cancelAnimationFrame=dom.window.cancelAnimationFrame.bind(dom.window);
- const errors=[],oldError=console.error;
- console.error=(...args)=>errors.push(args.map(String).join(" "));
- try{
-  const {loadSource}=require("./prerender-home.cjs");
-  loadSource("index.js");
-  const settle=()=>new Promise(resolve=>setTimeout(resolve,80));
-  await settle();
-  const button=document.querySelector('[data-testid="mobile-menu-button"]');
-  assert.ok(button, "Homepage failed to hydrate: " + errors.join("\n"));
-  button.click();await settle();assert.equal(button.getAttribute("aria-expanded"),"true");
-  document.querySelector('[data-testid="nav-music-link"]').click();await settle();assert.equal(button.getAttribute("aria-expanded"),"false");
-  const video=document.querySelector('.release-row[href="https://www.youtube.com/watch?v=1CINF9mbPtU"]');
-  const ordinary=new dom.window.MouseEvent("click",{bubbles:true,cancelable:true,button:0});
-  video.dispatchEvent(ordinary);await settle();assert.equal(ordinary.defaultPrevented,true);
-  assert.equal(document.querySelector('[data-testid="video-modal-player"]').title,"MODUS OPERANDI - official audio");
-  document.querySelector('[data-testid="video-modal-close"]').click();await settle();assert.ok(!document.querySelector('[data-testid="video-modal"]'));
-  const modified=new dom.window.MouseEvent("click",{bubbles:true,cancelable:true,button:0,ctrlKey:true});
-  // Prevent jsdom navigation after checking that the component kept normal browser link semantics.
-  let preventedByComponent;
-  const observe=e=>{preventedByComponent=e.defaultPrevented;e.preventDefault();};
-  document.addEventListener("click",observe,{once:true});video.dispatchEvent(modified);await settle();
-  assert.equal(preventedByComponent,false);assert.ok(!document.querySelector('[data-testid="video-modal"]'));
-  assert.deepEqual(errors,[],"Hydration or runtime errors");
-  console.log("Hydration checks passed: actual client entry, mobile navigation, video dialog and modified-click links.");
- }finally{console.error=oldError;dom.window.close();}
-}
-hydrateCheck().catch(error=>{console.error(error);process.exitCode=1;});
+assert.ok(config.routes.some(r=>r.status===308 && r.headers.Location==="/" && new RegExp(r.src).test("/v2/")));
+console.log("Homepage checks passed: V2 entry, hero, full catalogue, radio, site ownership and guide URLs.");
+assert.ok(home.querySelector('meta[name="google-site-verification"]')?.content);
 })();

@@ -70,6 +70,7 @@ def check_privacy(browser, base, signal=None):
 
 def check_guide_journey(page, base, events):
     page.goto(base, wait_until="domcontentloaded")
+    page.locator("#fan-questions > summary").click()
     company_question = page.locator(".artist-faq-list details").filter(has_text="Does Yung DSA own a clothing brand or company?")
     company_question.locator("summary").click()
     company_question.get_by_role("link", name="See the company and clothing credits").click()
@@ -141,17 +142,16 @@ def run(base, out, live):
             expect(page.locator("[data-measurement-status]")).to_contain_text("measurement is on")
             page.goto(base, wait_until="domcontentloaded")
             if width == 390:
-                hero = page.locator('[data-testid="hero-image"]')
+                hero = page.locator(".plain-hero > img")
                 assert hero.get_attribute("srcset") and hero.get_attribute("fetchpriority") == "high"
-                video = page.locator('[data-testid="latest-release-play-button"]')
-                video.focus()
-                video.press("Enter")
-                expect(page.get_by_role("dialog")).to_be_visible()
-                page.keyboard.press("Escape")
-                expect(video).to_be_focused()
+                full = page.get_by_role("button", name="Play full video")
+                full.press("Enter")
+                expect(page.locator("#radio iframe")).to_be_visible()
+                page.get_by_role("button", name="Close video").click()
+                page.locator("#videos > summary").click()
                 page.get_by_role("button", name="Load Spotify player").click()
-                expect(page.locator('[data-testid="spotify-player"]')).to_be_visible()
-            page.locator('[data-testid="hero-style-button"]').click()
+                expect(page.locator('#videos iframe[title="Yung DSA on Spotify"]')).to_be_visible()
+            page.get_by_role("link", name="Build a Fit Check", exact=True).click()
             expect(page.locator("[data-builder]")).to_be_visible()
             expect(page.locator("[data-total]")).to_have_text("₹2,050")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
@@ -243,7 +243,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     out = Path(os.getenv("RUNNER_TEMP", ".")) / "fit-check-screens"
     if args.production:
-        asset_paths = ("style/fit-check/fit.js", "guides/static-metrics.js", "wallpapers/index.html")
+        asset_paths = ("v2/guide.js", "style/fit-check/fit.js", "guides/static-metrics.js", "wallpapers/index.html")
         expected = {name: (ROOT / "build" / name).read_bytes() for name in asset_paths}
         def asset_is_live(name):
             with urlopen("https://yungdsa.com/" + name, timeout=8) as response:

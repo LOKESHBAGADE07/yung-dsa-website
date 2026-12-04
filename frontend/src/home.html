@@ -3,22 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, follow">
+  <meta name="author" content="Lokesh Bagade" />
+  <meta name="google-site-verification" content="BKZvdlAYPH4onBFubtXpCwIvMsHeTW51P2gfhP1H1ts" />
+  <meta name="google-adsense-account" content="ca-pub-6742771545039416">
+  <link rel="alternate" type="application/rss+xml" title="Yung DSA on Bigg Boss 20" href="https://yungdsa.com/bigg-boss-20/feed.xml" />
   <meta name="theme-color" content="#e9e2d4">
-  <title>Yung DSA (Harsh Machare) — {{RADIO_TITLE}}, Songs &amp; Bigg Boss 20</title>
-  <meta name="description" content="Hear {{RADIO_TITLE}} by Yung DSA, explore the Pune 06 references in his songs, and follow Harsh Machare’s Bigg Boss 20 timeline and streetwear guides. An independent fan guide.">
-  <link rel="canonical" href="https://yungdsa.com/">
-  <link rel="icon" href="/favicon.svg">
+  <title>{{HOME_TITLE}}</title>
+  <meta name="description" content="{{HOME_DESCRIPTION}}">
+  <link rel="canonical" href="https://yungdsa.com/"><meta property="og:type" content="website">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="manifest" href="/manifest.json" />
+  <!-- HOME_SCHEMA -->
+  <link rel="preload" as="image" href="/v2/assets/yung-shield-1122.webp" imagesrcset="/v2/assets/yung-shield-720.webp 720w, /v2/assets/yung-shield-1122.webp 1122w" imagesizes="(max-width: 879px) min(148vw, 77svh), min(92vw, 94svh)" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/v2/assets/league-gothic.woff2">
   <link rel="stylesheet" href="/v2/vendor/theme.css">
   <link rel="stylesheet" href="/v2/guide.css">
   <link rel="stylesheet" href="/v2/deck-art.css">
+  <script src="/guides/static-metrics.js" defer></script>
   <script type="module" src="/v2/boot.js"></script>
 </head>
 <body>
   <div id="motion"></div>
   <main id="plain">
-    <header class="plain-hero">
+    <header class="plain-hero" id="home">
       <div class="plain-heading"><span>Pune 06</span><h1>Yung DSA</h1><p>Harsh Vijay Machare · Yerwada, Pune</p>
         <a class="plain-featured" href="#radio"><img src="{{FEATURED_IMG}}" {{FEATURED_SRCSET}} width="384" height="384" alt="{{FEATURED_ALT}}"><span>{{RADIO_TITLE}} · Pune 06 Radio</span></a>
         <a href="#records">Explore the music</a></div>
@@ -26,7 +39,7 @@
     </header>
     <div class="plain-body">
       <p class="plain-credit">An independent fan guide by <a href="{{EDITOR}}">Lokesh Bagade</a>.</p>
-      <h2 id="records">Yung DSA songs &amp; key releases</h2><div class="plain-records"><!-- RECORDS --></div>
+      <section id="music"><h2 id="records">Yung DSA songs &amp; key releases</h2><div class="plain-records"><!-- RECORDS --></div></section>
       <div id="radio-home">
         <section id="radio" class="record-station" aria-labelledby="radio-title" data-video-id="{{RADIO_ID}}" data-track="{{RADIO_TITLE}}" data-preview="{{RADIO_PREVIEW}}" data-start="{{RADIO_START}}" data-duration="{{RADIO_SECONDS}}" data-video-start="{{RADIO_VIDEO_START}}">
           <div class="radio-inner">
@@ -52,7 +65,7 @@
         </section>
       </div>
       <section class="plain-origin">
-        <h2>{{STORY_TITLE}}</h2><p>{{STORY_SUMMARY}} <a href="{{PHOTO_CREDIT}}">Read his interview</a>.</p>
+        <h2>{{STORY_TITLE}}</h2><p>{{STORY_SUMMARY}} <a href="{{PHOTO_CREDIT}}">Read his interview</a> · <a href="/press-kit.html">Artist biography</a>.</p>
       </section>
       <section class="plain-story">
         <h2>Yung Bhau Ragil</h2><p>Yung DSA used the phrase in his <a href="https://www.youtube.com/shorts/fsm6RWPQ1n4">Rade Rapate promo</a>. His earlier video puts Yerwada in the title and his neighbourhood on screen.</p>
@@ -61,11 +74,12 @@
       </section>
       <h2>Bigg Boss 20</h2>
       <p>Yung DSA became the season’s <a href="{{FIRST_CAPTAIN}}">first captain</a>. His mother visited in <a href="{{FAMILY}}">Episode 86</a>, and he <a href="{{RAP}}">rapped for the housemates in Episode 87</a>.</p>
-      <p><a href="{{LATEST_URL}}">{{LATEST_TITLE}}</a></p><a href="/bigg-boss-20/">Read the sourced episode timeline</a>
-      <h2>Style &amp; Yerwada</h2><nav class="plain-links" aria-label="Explore the guide"><a href="/style/">Style Finder</a><a href="/style/fit-check/">Build a Fit Check</a><a href="/style/goggles-sunglasses/">Yung DSA’s goggles and sunglasses</a><a href="/style/hoodies-brand/">Does Yung DSA own a company or clothing brand?</a><a href="/slang-guide/">Pune 06 slang and song meanings</a><a href="/wallpapers/">Fan wallpapers</a><a href="{{SPOTIFY}}">Artist on Spotify</a><a href="{{YOUTUBE}}">Official videos on YouTube</a></nav>
-      <footer>Opening portrait is AI-assisted fan artwork. <a href="{{PHOTO_CREDIT}}">Artist photography · Rolling Stone India</a> · <a href="/style/about/#privacy">Privacy</a></footer>
+      <p><a href="{{LATEST_URL}}"><time datetime="{{LATEST_DATE}}">{{LATEST_DATE_LABEL}}</time> · <strong>{{LATEST_TITLE}}</strong></a></p><a href="/bigg-boss-20/">Read the sourced episode timeline</a>
+      <h2 id="style">Style &amp; Yerwada</h2><nav class="plain-links" aria-label="Explore the guide"><a href="/style/">Style Finder</a><a href="/style/fit-check/">Build a Fit Check</a><a href="/style/goggles-sunglasses/">Yung DSA’s goggles and sunglasses</a><a href="/style/hoodies-brand/">Does Yung DSA own a company or clothing brand?</a><a href="/style/baggy-lowers/">Baggy lowers</a><a href="/style/looks/">The look journal</a><a href="/slang-guide/">Pune 06 slang and song meanings</a><a href="/wallpapers/">Fan wallpapers</a><a href="{{SPOTIFY}}">Artist on Spotify</a><a href="{{YOUTUBE}}">Official videos on YouTube</a></nav>
+      <footer id="press">Opening portrait is AI-assisted fan artwork. <a href="{{PHOTO_CREDIT}}">Artist photography · Rolling Stone India</a> · <a href="/style/about/">About the guide</a></footer>
     </div>
   </main>
+  <!-- HOME_REFERENCE -->
   <dialog id="credits" aria-labelledby="credits-heading">
     <form method="dialog"><button class="credits-close" aria-label="Close credits">×</button></form>
     <h2 id="credits-heading">About this guide</h2>

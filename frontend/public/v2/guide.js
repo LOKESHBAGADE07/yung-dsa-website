@@ -32,7 +32,7 @@ const navigation = [
   {name: "Home", href: "#hero"}, {name: "Music", href: "#gallery"},
   {name: "Pune 06 Radio", href: "#radio"}, {name: "Story", href: "#about"}, {name: "Bigg Boss 20", href: "/bigg-boss-20/"},
   {name: "Style & Fits", href: "#services"}, {name: "Gallery", href: "#testimonial"},
-  {name: "Credits", href: "#credits"},
+  {name: "Fan guide", href: "#guides"}, {name: "Credits", href: "#credits"},
 ];
 const chrome = {
   emblem: paths, navItems: navigation,
@@ -107,8 +107,10 @@ function RadioSlot() {
 function SectionNavigation() {
   const scroll = useSmoothScroll();
   React.useEffect(() => {
+    const legacy = {home: "hero", main: "hero", music: "gallery", records: "gallery", style: "services", press: "about", shows: "footer", concept: "footer"};
     function move(id, smooth) {
-      const section = document.querySelector(`[data-section="${id}"] section`);
+      id = legacy[id] || id;
+      const section = document.querySelector(`[data-section="${id}"] section`) || document.getElementById(id);
       if (!section) return;
       // The story begins inside the tail of the pinned record strip. For a menu
       // jump, enter where the type has assembled and the photo stack is still ahead.
@@ -123,10 +125,14 @@ function SectionNavigation() {
       if (scroll) scroll.scrollTo(y, {force: true, immediate: !smooth, duration: 0.85});
       else window.scrollTo({top: y, behavior: smooth ? "smooth" : "instant"});
     }
-    const sections = ["hero", "gallery", "about", "ragil", "services", "cta", "radio", "testimonial"];
+    const sections = ["hero", "gallery", "about", "ragil", "services", "cta", "radio", "testimonial", "footer", "guides", "videos", "directory", "fan-questions", ...Object.keys(legacy)];
     function restore() {
       const id = location.hash.slice(1);
-      if (sections.includes(id)) requestAnimationFrame(() => move(id, false));
+      if (sections.includes(id)) {
+        const details = document.getElementById(id);
+        if (details?.tagName === "DETAILS") details.open = true;
+        requestAnimationFrame(() => move(id, false));
+      }
     }
     function clicked(event) {
       if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

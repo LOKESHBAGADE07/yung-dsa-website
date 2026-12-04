@@ -96,11 +96,11 @@
       }
     },
     {
-      "src": "^/v2/?$",
+      "src": "^/v2(?:/index\\.html|/)?$",
+      "status": 308,
       "headers": {
-        "X-Robots-Tag": "noindex, follow"
-      },
-      "dest": "/v2/index.html"
+        "Location": "/"
+      }
     },
     {
       "src": "^/$",

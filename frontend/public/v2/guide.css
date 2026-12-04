@@ -495,3 +495,18 @@ button.radio-source { cursor: pointer; }
 .radio-store img { display: block; width: 7rem; height: auto; }
 .radio-store small { color: #c6baa1; font: 500 .75rem/1.4 Manrope, sans-serif; }
 .radio-trigger[data-sound="on"] .radio-action-icon { height: .68rem; width: .55rem; border: 0; border-inline: .17rem solid currentColor; }
+
+.guide-reference { padding: clamp(1.5rem, 4vw, 4rem) var(--gutter, 5vw); background: #16130f; color: #f2e7d6; font: 500 1rem/1.5 Manrope, sans-serif; }
+.guide-reference h2 { margin: 0 0 .85rem; font: 400 clamp(2rem, 4vw, 3rem)/1 "League Gothic", sans-serif; }
+.reference-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 4vw, 3.5rem); align-items: start; }
+.guide-reference summary { padding-block: .8rem; border-top: 1px solid #645643; cursor: pointer; font-weight: 650; }
+.guide-reference small { color: #cfbe9e; font-size: .82rem; }
+.guide-reference nav, .reference-releases { display: grid; gap: .35rem; }
+.guide-reference a, .guide-reference button { text-decoration: underline; text-underline-offset: .2em; }
+.reference-releases a { display: flex; justify-content: space-between; gap: .5rem; }
+.guide-reference p { margin: .35rem 0 .75rem; }
+.guide-reference button { display: block; margin: .75rem 0; cursor: pointer; }
+.guide-reference [hidden] { display: none; }
+.guide-reference iframe { display: block; margin-top: .75rem; border: 0; }
+.reference-privacy { display: inline-block; margin-top: 1rem; font-size: .88rem; }
+@media (max-width: 700px) { .reference-columns { grid-template-columns: 1fr; gap: 0; } }

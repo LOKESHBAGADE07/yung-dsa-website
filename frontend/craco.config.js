@@ -111,6 +111,10 @@ let webpackConfig = {
       '@': path.resolve(__dirname, 'src'),
     },
     configure: (webpackConfig) => {
+      // The homepage already loads its ES module. A second bootstrap would mount the old layout.
+      const html = webpackConfig.plugins.find(plugin => plugin.constructor.name === "HtmlWebpackPlugin");
+      html.userOptions.inject = false;
+      html.options.inject = false;
 
       // Add ignored patterns to reduce watched directories
         webpackConfig.watchOptions = {
