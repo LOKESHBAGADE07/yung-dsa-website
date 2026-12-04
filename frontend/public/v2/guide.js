@@ -112,6 +112,7 @@ function SectionNavigation() {
       id = legacy[id] || id;
       const section = document.querySelector(`[data-section="${id}"] section`) || document.getElementById(id);
       if (!section) return;
+      if (section.tagName === "DETAILS") section.open = true;
       // The story begins inside the tail of the pinned record strip. For a menu
       // jump, enter where the type has assembled and the photo stack is still ahead.
       const desktop = window.matchMedia("(min-width: 880px)").matches;
@@ -122,15 +123,19 @@ function SectionNavigation() {
       if (desktop && id === "gallery") inset = travel * 0.235;
       if (desktop && id === "about") inset = target.querySelector(".sticky").offsetHeight * storyOverlap / 100;
       const y = Math.max(0, top + inset);
-      if (scroll) scroll.scrollTo(y, {force: true, immediate: !smooth, duration: 0.85});
+      // The pinned gallery can grow as its art loads during a long jump. Resolve
+      // the archive's final position after the animation, when the layout is settled.
+      const landOnArchive = section.closest("#guides") ? () => {
+        section.scrollIntoView({block: "start", behavior: "instant"});
+      } : undefined;
+      if (scroll) scroll.scrollTo(y, {force: true, immediate: !smooth, duration: 0.85, onComplete: landOnArchive});
+      else if (landOnArchive) landOnArchive();
       else window.scrollTo({top: y, behavior: smooth ? "smooth" : "instant"});
     }
     const sections = ["hero", "gallery", "about", "ragil", "services", "cta", "radio", "testimonial", "footer", "guides", "videos", "directory", "fan-questions", ...Object.keys(legacy)];
     function restore() {
       const id = location.hash.slice(1);
       if (sections.includes(id)) {
-        const details = document.getElementById(id);
-        if (details?.tagName === "DETAILS") details.open = true;
         requestAnimationFrame(() => move(id, false));
       }
     }
