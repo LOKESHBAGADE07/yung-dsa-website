@@ -11,8 +11,13 @@ def check_v2(browser, base):
             expect(cards).to_have_count(6)
             expect(cards.first).to_have_attribute("href", "https://www.youtube.com/watch?v=D72IGt5CYl4")
             expect(page.locator(".fan-byline a")).to_have_attribute("href", "https://www.linkedin.com/in/lokeshbagade/")
-            expect(page.locator("#about h2")).to_have_text("Yung Bhau Ragil")
-            for photo in page.locator("#about .ragil-print img").all():
+            expect(page.locator("#about h2")).to_have_text("Straight Outta Yerwada — Pune 06 to the Main Stage")
+            expect(page.locator("#about img")).to_have_count(3)
+            expect(page.locator("#ragil h2")).to_have_text("Yung Bhau Ragil")
+            expect(page.locator("#services a[href='/bigg-boss-20/#episode-86']").first).to_be_attached()
+            expect(page.locator("#services a[href='/bigg-boss-20/#episode-87-rap']").first).to_be_attached()
+            expect(page.locator("#testimonial a[href='/style/goggles-sunglasses/']").first).to_be_attached()
+            for photo in page.locator("#about img, #ragil .ragil-print img").all():
                 assert photo.evaluate("""async image => {
                     const asset = new Image();
                     asset.src = image.currentSrc || image.src;
@@ -42,6 +47,14 @@ def check_v2(browser, base):
                 selector = page.get_by_role("button", name="Fachadi", exact=True)
                 selector.click()
                 expect(selector).to_have_attribute("aria-current", "true")
+            menu.click()
+            page.locator("ul a[href='#about']").filter(visible=True).first.click()
+            expect(page).to_have_url(base + "/v2/#about")
+            if width == 1440:
+                # At the anchor, the opening dots have resolved into readable type.
+                line = page.locator("#about [data-quote-line]").last
+                expect(line).to_have_css("clip-path", "none")
+                expect(line).to_be_in_viewport()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             menu.click()
             page.locator("ul a[href='#credits']").filter(visible=True).first.click()
@@ -54,4 +67,6 @@ def check_v2(browser, base):
             page.goto(base + "/v2/")
             expect(page.locator("#plain h1")).to_have_text("Yung DSA")
             expect(page.locator("#plain .plain-record")).to_have_count(6)
+            expect(page.locator("#plain .plain-origin h2")).to_contain_text("Straight Outta Yerwada")
+            expect(page.locator("#plain a[href='/bigg-boss-20/#episode-87-rap']")).to_be_visible()
             expect(page.locator("#motion > *")).to_have_count(0)

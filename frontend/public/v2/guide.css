@@ -61,7 +61,11 @@ a:focus-visible,button:focus-visible{outline:2px solid #d7a957;outline-offset:4p
 @media(max-width:879px){#hero [class*="aspect-[2432/1750]"]{width:max(308vw,117svh);top:22svh}}
 @media(prefers-reduced-motion:reduce){#hero .flat-portrait [data-portrait-frame]{animation:none;transition:none}}
 
-@media(max-width:879px){#hero p[aria-hidden="true"]{font-size:clamp(1.9rem,7.8vw,2.7rem);text-align:right}}
+#hero p[aria-hidden="true"] { font-size: clamp(2.2rem, 3.7vw, 4.25rem); }
+@media(max-width:879px){
+  #hero div:has(> p[aria-hidden="true"]) { width: clamp(6.35rem, 25vw, 10rem); }
+  #hero p[aria-hidden="true"] { font-size: clamp(1.6rem, 5.4vw, 2.8rem); text-align: right; }
+}
 
 /* Keep artwork in its release format inside the moving card frames. */
 #gallery [data-record-print], #hero [data-record-print] {
@@ -100,13 +104,14 @@ a:focus-visible,button:focus-visible{outline:2px solid #d7a957;outline-offset:4p
   margin: 0 0 .3rem;
 }
 .plain-record img { aspect-ratio: 1; object-fit: contain; background: #14110f; }
-.plain-story img { display: block; width: min(100%, 52rem); height: auto; margin-top: 1.2rem; }
+.plain-story img { display: block; width: min(100%, 52rem); height: auto; margin: 1.2rem 0; }
+.plain-origin p { max-width: 60ch; }
 
 .yerwada-chapter { position: relative; background: #161411; color: #f3ecdd; }
 .ragil-story {
   --story-progress: 0;
   position: relative;
-  min-height: 158svh;
+  min-height: 122svh;
   background: radial-gradient(ellipse at 64% 47%, #39302488, transparent 60%), #141310;
 }
 .ragil-pin {
@@ -135,7 +140,9 @@ a:focus-visible,button:focus-visible{outline:2px solid #d7a957;outline-offset:4p
   margin: .65rem 0 1.35rem;
 }
 .ragil-copy h2 span { display: block; color: #ddb765; }
-.ragil-copy p:last-child { max-width: 32ch; color: #d8d1c6; font: 500 clamp(1rem,1.18vw,1.18rem)/1.55 Manrope, sans-serif; }
+.ragil-copy h2 + p { max-width: 32ch; color: #d8d1c6; font: 500 clamp(1rem,1.18vw,1.18rem)/1.55 Manrope, sans-serif; }
+.ragil-interview { margin-top: 1.2rem; font: 500 .92rem/1.5 Manrope,sans-serif; color: #d8c79e; }
+.ragil-interview a { text-decoration: underline; text-underline-offset: .2em; }
 .ragil-prints {
   display: grid;
   grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);

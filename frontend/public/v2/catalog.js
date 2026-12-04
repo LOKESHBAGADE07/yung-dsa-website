@@ -83,7 +83,17 @@ export default {
     "date": "2026-12-02",
     "href": "/bigg-boss-20/#episode-88"
   },
-  "storySource": "https://rollingstoneindia.com/yung-dsa-interview-maaf-kar-yeda-yung/amp/",
+  "story": {
+    "title": "Straight Outta Yerwada — Pune 06 to the Main Stage",
+    "summary": "Harsh was working at a BPO when Yeda Yung took off. He told Rolling Stone India that the song let him leave his job and make music full-time.",
+    "source": "https://rollingstoneindia.com/yung-dsa-interview-maaf-kar-yeda-yung/",
+    "fachadiInterview": "https://www.indulgexpress.com/music/2026/Aug/28/from-pune-streets-to-hip-hops-future-yung-dsa-on-fachadi-fame-and-staying-true-to-his-sound"
+  },
+  "episodes": {
+    "firstCaptain": "/bigg-boss-20/#episode-5",
+    "family": "/bigg-boss-20/#episode-86",
+    "rap": "/bigg-boss-20/#episode-87-rap"
+  },
   "products": [
     {
       "title": "y2k // 001",

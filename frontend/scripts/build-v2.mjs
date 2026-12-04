@@ -29,13 +29,22 @@ const tracks = titles.map(title => {
     imageSource: albumSources[title] || href, href};
 });
 const latest = editorial.biggBossUpdates[0];
+const episodeUrl = id => {
+  if (!editorial.biggBossUpdates.some(entry => entry.id === id)) throw new Error(`Unknown episode anchor: ${id}`);
+  return `/bigg-boss-20/#${id}`;
+};
 const artist = { ...links, editor: "https://www.linkedin.com/in/lokeshbagade/",
   photo: "/v2/assets/sony-portrait.jpg",
   photoSource: "https://rollingstoneindia.com/yung-dsa-interview-maaf-kar-yeda-yung/" };
 const data = {
   artist, tracks,
   latest: {title: latest.headline, date: latest.date, href: `/bigg-boss-20/#${latest.id}`},
-  storySource: editorial.sources.bpoInterview,
+  story: {
+    title: "Straight Outta Yerwada — Pune 06 to the Main Stage",
+    summary: "Harsh was working at a BPO when Yeda Yung took off. He told Rolling Stone India that the song let him leave his job and make music full-time.",
+    source: artist.photoSource, fachadiInterview: editorial.sources.interview,
+  },
+  episodes: {firstCaptain: episodeUrl("episode-5"), family: episodeUrl("episode-86"), rap: episodeUrl("episode-87-rap")},
   products: ["y2k-001", "rivet-denim-black"].map(id => {
     const item = catalogue.products.find(product => product.id === id);
     return {title: item.name, image: item.image, source: item.source};
@@ -51,6 +60,9 @@ const coverCredits = tracks.map(track => `<a href="${escape(track.imageSource)}"
 const template = readFileSync(path.join(root, "src/v2-preview.html"), "utf8");
 const html = template.replace("<!-- RECORDS -->", records)
   .replaceAll("{{LATEST_URL}}", escape(data.latest.href)).replace("{{LATEST_TITLE}}", escape(data.latest.title))
-  .replaceAll("{{EDITOR}}", artist.editor).replaceAll("{{SPOTIFY}}", artist.spotify)
+  .replaceAll("{{STORY_TITLE}}", escape(data.story.title)).replaceAll("{{STORY_SUMMARY}}", escape(data.story.summary))
+  .replaceAll("{{FACHADI_INTERVIEW}}", escape(data.story.fachadiInterview))
+  .replaceAll("{{FIRST_CAPTAIN}}", data.episodes.firstCaptain).replaceAll("{{FAMILY}}", data.episodes.family).replaceAll("{{RAP}}", data.episodes.rap)
+  .replaceAll("{{EDITOR}}", artist.editor).replaceAll("{{SPOTIFY}}", artist.spotify).replaceAll("{{YOUTUBE}}", artist.youtubeVideos)
   .replaceAll("{{PHOTO_CREDIT}}", artist.photoSource).replace("<!-- COVER_CREDITS -->", coverCredits);
 writeFileSync(path.join(output, "index.html"), html);

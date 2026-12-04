@@ -4,7 +4,7 @@ const el = React.createElement;
 const streetVideo = "https://www.youtube.com/watch?v=qJDaBaLJWng";
 const ragilPromo = "https://www.youtube.com/shorts/fsm6RWPQ1n4";
 
-export function YerwadaStory() {
+export function YerwadaStory({interview}) {
   const scene = React.useRef(null);
   React.useEffect(() => {
     const section = scene.current;
@@ -40,6 +40,7 @@ export function YerwadaStory() {
         el("p", {className: "ragil-place"}, "Yerwada, Pune"),
         el("h2", {id: "ragil-title"}, "Yung Bhau ", el("span", null, "Ragil")),
         el("p", null, "Yung DSA signed his Rade Rapate promo with these words. In his 2023 video Straight Outta Yerwada, he put his neighbourhood in the title and on screen."),
+        el("p", {className: "ragil-interview"}, el("a", {href: interview}, "Yung DSA on Fachadi, sitar and tabla"), " · Indulge"),
       ),
       el("div", {className: "ragil-prints"},
         el("a", {className: "ragil-print street-print", href: streetVideo},
