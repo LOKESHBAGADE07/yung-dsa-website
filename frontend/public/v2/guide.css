@@ -387,7 +387,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d7a957;outline-offset:4p
   color: #fff3d9;
 }
 .strip-destination:focus-visible { outline-offset: -4px; }
-#cta li[data-strip-open="true"] img { object-fit: contain; }
+#cta li[data-strip-open="true"] img, #cta .strip-destination:focus img { object-fit: contain; }
 .strip-destination > span {
   position: absolute;
   left: .65rem;
