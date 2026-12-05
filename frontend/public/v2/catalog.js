@@ -89,9 +89,9 @@ export default {
     "srcSet": "/v2/assets/hood-talk-384.webp 384w, /v2/assets/hood-talk-800.webp 800w"
   },
   "latest": {
-    "title": "Yung DSA and Rohit discuss Scout’s conversation with Gullu",
-    "date": "2026-12-02",
-    "href": "/bigg-boss-20/#episode-88"
+    "title": "Yung DSA’s team shares Tara’s take on Rade Rapate",
+    "date": "2026-12-05",
+    "href": "/bigg-boss-20/#family-week-rade-rapate"
   },
   "story": {
     "title": "Straight Outta Yerwada — Pune 06 to the Main Stage",
