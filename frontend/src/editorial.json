@@ -18,6 +18,22 @@
   },
   "biggBossUpdates": [
     {
+      "date": "2026-12-06",
+      "id": "episode-92-top-seven",
+      "headline": "Yung DSA reaches the Bigg Boss 20 top seven",
+      "summary": "Yung DSA was one of seven housemates still in the running at the end of the 6 December Weekend Ka Vaar. Host Karan Johar announced Uditi Singh’s eviction that evening, following Mahhi Vij’s exit in the previous episode.",
+      "sources": [
+        {
+          "label": "Read the 6 December top-seven report in The Times of India",
+          "url": "https://timesofindia.indiatimes.com/tv/news/hindi/bigg-boss-20-uditi-singh-gets-evicted-from-the-reality-show-arishfa-khan-gets-emotional/articleshow/136505514.cms"
+        },
+        {
+          "label": "Read The Indian Express on the two Weekend Ka Vaar exits",
+          "url": "https://indianexpress.com/article/entertainment/television/after-mahhi-vij-uditi-singh-evicted-from-bigg-boss-20-10993955/"
+        }
+      ]
+    },
+    {
       "date": "2026-12-05",
       "id": "family-week-rade-rapate",
       "headline": "Yung DSA’s team shares Tara’s take on Rade Rapate",

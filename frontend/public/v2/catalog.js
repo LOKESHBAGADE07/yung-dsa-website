@@ -89,9 +89,9 @@ export default {
     "srcSet": "/v2/assets/hood-talk-384.webp 384w, /v2/assets/hood-talk-800.webp 800w"
   },
   "latest": {
-    "title": "Yung DSA’s team shares Tara’s take on Rade Rapate",
-    "date": "2026-12-05",
-    "href": "/bigg-boss-20/#family-week-rade-rapate"
+    "title": "Yung DSA reaches the Bigg Boss 20 top seven",
+    "date": "2026-12-06",
+    "href": "/bigg-boss-20/#episode-92-top-seven"
   },
   "story": {
     "title": "Straight Outta Yerwada — Pune 06 to the Main Stage",
