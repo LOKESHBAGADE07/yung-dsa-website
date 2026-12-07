@@ -89,9 +89,9 @@ export default {
     "srcSet": "/v2/assets/hood-talk-384.webp 384w, /v2/assets/hood-talk-800.webp 800w"
   },
   "latest": {
-    "title": "Yung DSA reaches the Bigg Boss 20 top seven",
-    "date": "2026-12-06",
-    "href": "/bigg-boss-20/#episode-92-top-seven"
+    "title": "Yung DSA becomes the first floor manager in the Ticket to Finale task",
+    "date": "2026-12-07",
+    "href": "/bigg-boss-20/#episode-93-floor-manager"
   },
   "story": {
     "title": "Straight Outta Yerwada — Pune 06 to the Main Stage",
