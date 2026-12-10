@@ -89,9 +89,9 @@ export default {
     "srcSet": "/v2/assets/hood-talk-384.webp 384w, /v2/assets/hood-talk-800.webp 800w"
   },
   "latest": {
-    "title": "Yung DSA marks Kanika Mann in the Ticket to Finale buzzer round",
-    "date": "2026-12-09",
-    "href": "/bigg-boss-20/#episode-95-buzzer-round"
+    "title": "Yung DSA reaches the final three in the Ticket to Finale task",
+    "date": "2026-12-10",
+    "href": "/bigg-boss-20/#ticket-to-finale-three-contenders"
   },
   "story": {
     "title": "Straight Outta Yerwada — Pune 06 to the Main Stage",
