@@ -89,9 +89,9 @@ export default {
     "srcSet": "/v2/assets/hood-talk-384.webp 384w, /v2/assets/hood-talk-800.webp 800w"
   },
   "latest": {
-    "title": "Yung DSA reaches the final three in the Ticket to Finale task",
-    "date": "2026-12-10",
-    "href": "/bigg-boss-20/#ticket-to-finale-three-contenders"
+    "title": "Yung DSA reaches the final round as Qazi Touqeer wins the Ticket to Finale",
+    "date": "2026-12-11",
+    "href": "/bigg-boss-20/#episode-97-ticket-to-finale-result"
   },
   "story": {
     "title": "Straight Outta Yerwada — Pune 06 to the Main Stage",
