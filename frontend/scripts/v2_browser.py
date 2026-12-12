@@ -64,7 +64,100 @@ def check_radio(page):
     expect(frame).to_have_count(0)
 
 
+def check_adaptive_layout(browser, base):
+    """Keep the real fan experience on a tall desktop viewport and on rotation."""
+    with browser.new_context(viewport={"width": 980, "height": 2060}, has_touch=True) as context:
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(base + "/")
+        dock = page.locator("#hero .cover-links")
+        expect(dock).to_be_in_viewport(ratio=1)
+        expect(page.locator("#gallery button[aria-current]")).to_have_count(6)
+        for width, height in [(980, 2060), (1024, 1366)]:
+            page.set_viewport_size({"width": width, "height": height})
+            page.wait_for_function("""() => {
+                const portrait = document.querySelector('#hero .shield-stage > img');
+                const dock = document.querySelector('#hero .cover-links');
+                if (!portrait?.naturalWidth || !dock) return false;
+                const cutout = portrait.getBoundingClientRect();
+                const links = dock.getBoundingClientRect();
+                return document.documentElement.scrollWidth <= innerWidth &&
+                    cutout.bottom >= innerHeight - 2 && cutout.top > 0 &&
+                    links.left >= 0 && links.right <= innerWidth && links.bottom <= innerHeight;
+            }""", timeout=7000)
+        episode = dock.locator('a[href^="/bigg-boss-20/#"]').get_attribute("href")
+        expect(dock.get_by_role("link", name="Make a wallpaper")).to_have_attribute("href", "/wallpapers/#make")
+        page.get_by_role("button", name="Menu", exact=True).click()
+        page.locator("ul a[href='#gallery']").filter(visible=True).first.click()
+        for width, height, count in [(1024, 1366, 6), (1366, 1024, 0), (1024, 1366, 6)]:
+            page.set_viewport_size({"width": width, "height": height})
+            expect(page.locator("#gallery button[aria-current]")).to_have_count(count)
+            page.wait_for_function("""() => {
+                const gallery = document.querySelector('#gallery section')?.getBoundingClientRect();
+                return gallery && gallery.top <= 2 && gallery.bottom >= innerHeight / 2;
+            }""", timeout=6000)
+            page.wait_for_timeout(350)  # allow the turn and any delayed intro scroll to settle
+            assert page.evaluate("""() => !!document.elementFromPoint(innerWidth/2, innerHeight/2)?.closest('#gallery')""")
+        page.set_viewport_size({"width": 844, "height": 390})
+        page.get_by_role("button", name="Menu", exact=True).click(timeout=4000)
+        page.locator("ul a[href='#services']").filter(visible=True).first.click()
+        panel = page.locator("#services section > div:first-child h2 + div > div > div").first
+        expect(panel).to_be_in_viewport()
+        assert panel.evaluate("""item => {
+            const [photo, copy] = Array.from(item.children, child => child.getBoundingClientRect());
+            return photo.right <= copy.left && copy.width >= innerWidth * .3 && copy.right <= innerWidth;
+        }""")
+        page.goto(base + episode)
+        expect(page.locator("#" + episode.split("#")[1])).to_be_attached()
+        assert not errors, errors
+
+
+def check_wallpaper_and_fallbacks(browser, base):
+    with browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True) as context:
+        page = context.new_page()
+        requests = []
+        page.on("request", lambda request: requests.append(request.url + (request.post_data or "")))
+        page.route("https://**/*", lambda route: route.abort())
+        page.goto(base + "/wallpapers/#make")
+        button = page.locator("#make button:not([data-copy-maker])")
+        expect(button).to_be_visible()
+        for name, height in [("gold-tall", 3200), ("ice-classic", 2560)]:
+            if height == 2560:
+                page.locator('#make input[value="ice"]').check()
+                page.locator('#make input[value="classic"]').check()
+                page.locator("#print-label").fill("TestLabel06")
+            with page.expect_download(timeout=7000) as download:
+                button.click()
+            result = download.value
+            assert result.suggested_filename == f"pune-06-{name}.png"
+            with result.path().open("rb") as file:
+                header = file.read(24)
+            assert header[:8] == b"\x89PNG\r\n\x1a\n"
+            assert int.from_bytes(header[16:20], "big") == 1440
+            assert int.from_bytes(header[20:24], "big") == height
+        page.evaluate("""() => Object.defineProperty(navigator, 'clipboard', { value: {
+            writeText: async text => { window.copied = text; }
+        }})""")
+        page.get_by_role("button", name="Copy maker link").click()
+        assert page.evaluate("window.copied") == "https://yungdsa.com/wallpapers/#make"
+        expect(page.locator("#make a[href='/style/looks/']")).to_be_visible()
+        assert not any("testlabel06" in request.lower() for request in requests)
+        page.goto(base + "/style/")
+        expect(page.locator(".hero-photo img")).to_have_attribute("src", "/v2/assets/sony-portrait-1280.jpg")
+        expect(page.locator(".hero-foot a")).to_contain_text("Rolling Stone India")
+        page.goto(base + "/style/goggles-sunglasses/")
+        card = page.locator(".product-art").first
+        card.scroll_into_view_if_needed()
+        expect(card.locator("svg")).to_be_visible()
+        expect(card).to_contain_text("Photo unavailable")
+        page.goto(base + "/style/fit-check/")
+        expect(page.locator(".missing-photo .category-sketch").first).to_be_visible()
+
+
 def check_v2(browser, base):
+    check_adaptive_layout(browser, base)
+    check_wallpaper_and_fallbacks(browser, base)
     for width in (320, 1440):
         with browser.new_context(viewport={"width": width, "height": 850}) as context:
             page = context.new_page()

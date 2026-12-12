@@ -21,7 +21,11 @@ test('new editorial routes are discoverable and have unique canonical pages with
 });
 test('video structured data describes the visible embed and its displayed publication date',()=>{
  const html=documents.get('/slang-guide/'),video=graphs(html).find(n=>n['@type']==='VideoObject');
- assert.ok(video);assert.ok(html.includes('<iframe src="'+video.embedUrl+'"'));
+ // YouTube lists both publishDate and uploadDate as 2026-03-06T04:30:22-08:00.
+ assert.ok(video);
+ assert.match(video.uploadDate,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/);
+ assert.equal(Date.parse(video.uploadDate),Date.parse('2026-03-06T04:30:22-08:00'));
+ assert.ok(html.includes('<iframe src="'+video.embedUrl+'"'));
  assert.ok(html.includes('<time datetime="'+video.uploadDate+'">'));
  assert.ok(html.includes('href="'+video.url+'"'));
  assert.equal(new URL(video.url).searchParams.get('v'),new URL(video.embedUrl).pathname.split('/').pop());

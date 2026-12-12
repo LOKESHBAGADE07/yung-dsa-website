@@ -1,0 +1,58 @@
+@font-face{font-family:'League Gothic';src:url('/v2/assets/league-gothic.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Space Mono';src:url('/v2/assets/space-mono.woff2') format('woff2');font-display:swap}
+#make { padding: 0; border: 0; scroll-margin-top: .5rem; }
+#make [hidden] { display: none; }
+#make [data-composer] {
+  --foil: var(--selected-ink, #f6bb54);
+  display: grid; grid-template-columns: minmax(0,.88fr) minmax(0,1.12fr);
+  gap: clamp(1.1rem,4vw,3rem); padding: clamp(1.25rem,4vw,2.6rem);
+  align-items: center; margin-block: 0 2.6rem; border-radius: 1.1rem;
+  background: #121211; color: #fff8e7; line-height: 1.45;
+}
+#make:has([value=red]:checked) { --selected-ink: #ff5944; }
+#make:has([value=ice]:checked) { --selected-ink: #93caff; }
+#make .print-sample {
+  margin: 0; display: grid; place-items: center; position: relative;
+  width: min(100%, 33svh, 17rem); justify-self: center;
+  border-radius: 12% / 6%; overflow: hidden; background: #070707;
+  box-shadow: 0 0 0 2px #999085, 0 0 0 5px #010101, 0 1.4rem 2rem #0009;
+}
+#make canvas { width: 100%; height: auto; display: block; }
+#make .print-sample::after { content: ""; width: 30%; height: 3px; background: #fff7; border-radius: 5px; position: absolute; bottom: 1.6%; }
+#make .eyebrow { font: .78rem 'Space Mono',monospace; letter-spacing: .08rem; margin: 0 0 .55rem; color: var(--foil); }
+#make h2 { font: 400 clamp(2.6rem,4.7vw,4rem)/.98 'League Gothic',sans-serif; text-transform: uppercase; letter-spacing: 0; margin-bottom: .75rem; }
+#make fieldset { padding: 0; margin: 1rem 0; border: none; display: flex; flex-wrap: wrap; gap: .4rem; min-width: 0; }
+#make legend, #make .caption-label { padding: 0; font-size: .94rem; font-weight: 600; margin-bottom: .45rem; display: block; }
+#make fieldset label { position: relative; flex: 1; }
+#make input[type=radio] { margin: 0; position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+#make fieldset span, #make input[type=text] {
+  display: flex; align-items: center; justify-content: center; min-height: 44px;
+  border: 1px solid #ffffff48; border-radius: .48rem; background: #ffffff08;
+  font: 500 .9rem 'DM Sans', sans-serif; color: inherit; gap: .36rem; padding: .5rem;
+}
+#make [name=ink] + span::before { content: ""; width: .8rem; height: .8rem; border-radius: 50%; background: #f6bb54; }
+#make [value=red] + span::before { background: #ff5944; }
+#make [value=ice] + span::before { background: #93caff; }
+#make input:checked + span { border-color: var(--foil); background: #ffffff15; }
+#make input:focus-visible + span, #make button:focus-visible, #make input[type=text]:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+#make input[type=text] { width: 100%; font-size: 1rem; padding: .68rem; }
+#make input::placeholder { color: #cac5be; }
+#make button:not([data-copy-maker]) { display: block; border: 0; margin: 1rem 0 .55rem; width: 100%; cursor: pointer; min-height: 50px; background: var(--foil); color: #13130d; border-radius: .45rem; font: 700 1.02rem 'DM Sans',sans-serif; }
+#make small, #make [role=status] { display: block; margin: .35rem 0; color: #d7d2c9; font-size: .84rem; }
+#make [role=status]:empty { display: none; }
+#make output { font-size: .85rem; font-weight: 500; }
+@media (max-width: 640px), (max-aspect-ratio: 3/5) {
+  #make [data-composer] { grid-template-columns: 1fr; gap: 1.45rem; }
+  #make .print-sample { width: clamp(8rem,17svh,13rem); }
+  #make h2 { font-size: 2.5rem; }
+  #make fieldset { margin-block: .8rem; }
+}
+
+#make [data-after-save] { display: flex; gap: .5rem 1.15rem; flex-wrap: wrap; align-items: center; }
+#make [data-after-save] :is(button,a) {
+  display: inline-flex; align-items: center; min-height: 2.75rem; cursor: pointer;
+  border: 0; padding: 0; color: var(--foil); background: transparent;
+  font: 600 .9rem 'DM Sans', sans-serif; text-decoration: underline; text-underline-offset: .18em;
+}
+#make [data-after-save][hidden] { display: none; }
+#make [role=status] { overflow-wrap: anywhere; }

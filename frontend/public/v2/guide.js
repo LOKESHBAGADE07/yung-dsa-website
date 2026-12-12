@@ -1,5 +1,5 @@
 import {
-  React, ReactDOM, SmoothScroll, useSmoothScroll, Menu, Footer, Intro,
+  React, ReactDOM, wideStage, SmoothScroll, useSmoothScroll, Menu, Footer, Intro,
   Portrait, Records, Story, Features, Strips, Marquee,
 } from "./vendor/presentation.js";
 import data from "./catalog.js";
@@ -66,7 +66,7 @@ const features = [
     description: el(React.Fragment, null, "Explore the ", openGuide("goggles and sunglasses guide", "/style/goggles-sunglasses/"), ", read the ", openGuide("clothing brand and company FAQ", "/style/hoodies-brand/"), " or ", openGuide("build a Fit Check", "/style/fit-check/"), "."),
     images: products.map((product, index) => ({src: "/v2/assets/" + ["shield", "denim"][index] + ".webp", alt: product.title + " · similar-style pick"})), kind: "pair"},
   {title: "Pune 06 fan wallpaper",
-    description: linkLine("An original typographic lock screen inspired by Yerwada.", "Download the fan wallpaper", "/wallpapers/"),
+    description: linkLine("Choose a colour and put your own line on a Pune 06 record.", "Make a vinyl wallpaper", "/wallpapers/#make"),
     images: [{src: paper, alt: "Complete Pune 06 fan-made phone print"}, {src: "/v2/assets/yung-bhau-ragil.webp", alt: "A still from the artist’s Rade Rapate promo"}], kind: "pair"},
 ];
 const photos = [
@@ -108,6 +108,9 @@ function SectionNavigation() {
   const scroll = useSmoothScroll();
   React.useEffect(() => {
     const legacy = {home: "hero", main: "hero", music: "gallery", records: "gallery", style: "services", press: "about", shows: "footer", concept: "footer"};
+    const stage = window.matchMedia(wideStage);
+    const upright = window.matchMedia("(orientation: portrait)");
+    let chapter = "hero", rememberTimer, turnTimer;
     function move(id, smooth) {
       id = legacy[id] || id;
       const section = document.querySelector(`[data-section="${id}"] section`) || document.getElementById(id);
@@ -115,13 +118,15 @@ function SectionNavigation() {
       if (section.tagName === "DETAILS") section.open = true;
       // The story begins inside the tail of the pinned record strip. For a menu
       // jump, enter where the type has assembled and the photo stack is still ahead.
-      const desktop = window.matchMedia("(min-width: 880px)").matches;
+      const desktop = stage.matches;
       const target = id === "about" && desktop ? section.firstElementChild : section;
       const top = id === "hero" ? 0 : window.scrollY + target.getBoundingClientRect().top;
       const travel = Math.max(0, section.offsetHeight - window.innerHeight);
       let inset = 0;
       if (desktop && id === "gallery") inset = travel * 0.235;
-      if (desktop && id === "about") inset = target.querySelector(".sticky").offsetHeight * storyOverlap / 100;
+      // The first 60svh of the feature strip are the curtain reveal.
+      if (desktop && id === "services") inset = Math.min(travel, innerHeight * .8);
+      if (desktop && id === "about") inset = (target.querySelector(".sticky")?.offsetHeight || 0) * storyOverlap / 100;
       const y = Math.max(0, top + inset);
       // The pinned gallery can grow as its art loads during a long jump. Resolve
       // the archive's final position after the animation, when the layout is settled.
@@ -133,6 +138,37 @@ function SectionNavigation() {
       else window.scrollTo({top: y, behavior: smooth ? "smooth" : "instant"});
     }
     const sections = ["hero", "gallery", "about", "ragil", "services", "cta", "radio", "testimonial", "footer", "guides", "videos", "directory", "fan-questions", ...Object.keys(legacy)];
+    // Switching between the pinned strip and the swipe deck remounts the
+    // gallery. Remember the visible chapter, even after scrolling past a hash.
+    function remember() {
+      if (turnTimer) return;
+      clearTimeout(rememberTimer);
+      rememberTimer = setTimeout(() => {
+        const center = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+        if (center?.closest('[role="dialog"]')) return;
+        const current = center?.closest("[data-section]")?.dataset.section;
+        chapter = center?.closest("#guides") ? "guides" : current;
+        if (stage.matches && current === "gallery") {
+          // The story starts behind the final part of the pinned records.
+          const story = document.querySelector("#about section > div")?.getBoundingClientRect();
+          if (story && story.top < -innerHeight && story.bottom > 0) chapter = "about";
+        }
+      }, 80);
+    }
+    function cancelTurn() {
+      clearTimeout(turnTimer);
+      turnTimer = 0;
+    }
+    function turn() {
+      clearTimeout(rememberTimer);
+      cancelTurn();
+      if (!chapter || chapter === "guides") return;
+      turnTimer = setTimeout(() => {
+        turnTimer = 0;
+        move(chapter, false);
+        remember();
+      }, 160);
+    }
     function restore() {
       const id = location.hash.slice(1);
       if (sections.includes(id)) {
@@ -153,10 +189,23 @@ function SectionNavigation() {
       if (location.hash !== hash) history.pushState(null, "", hash);
       requestAnimationFrame(() => move(id, true));
     }
+    stage.addEventListener("change", turn);
+    upright.addEventListener("change", turn);
+    window.addEventListener("scroll", remember, {passive: true});
+    window.addEventListener("pointerdown", cancelTurn, {passive: true});
+    window.addEventListener("wheel", cancelTurn, {passive: true});
     document.addEventListener("click", clicked);
     window.addEventListener("popstate", restore);
     restore();
+    remember();
     return () => {
+      cancelTurn();
+      clearTimeout(rememberTimer);
+      stage.removeEventListener("change", turn);
+      upright.removeEventListener("change", turn);
+      window.removeEventListener("scroll", remember);
+      window.removeEventListener("pointerdown", cancelTurn);
+      window.removeEventListener("wheel", cancelTurn);
       document.removeEventListener("click", clicked);
       window.removeEventListener("popstate", restore);
     };
@@ -173,10 +222,13 @@ function Guide() {
     el("header", {className: "contents"}, el(Menu, {...chrome, brand: "Yung DSA", sound: false, menuButtonClassName: "cursor-pointer"})),
     el("p", {className: "fan-byline"}, "Independent fan guide by ", editorLink()),
     el("main", {className: "flex-grow"},
-      el(Intro, {fillDuration: .35, exit: "hero", maxWait: 1.5, videoSrc: "", emblem: paths.map((d, i) => ({d, top: 3, bottom: 41, start: i ? 0.4 : 0.06}))}),
+      el(Intro, {fillDuration: .28, exit: "hero", maxWait: .8, videoSrc: "", emblem: paths.map((d, i) => ({d, top: 3, bottom: 41, start: i ? 0.4 : 0.06}))}),
       scene("hero", "contents", Portrait, {
         title: "Yung DSA", ariaLabel: "Yung DSA, independent fan guide",
         description: "Harsh Vijay Machare. Marathi rap from Yerwada, Pune 06. Follow the records, the streetwear and his Bigg Boss 20 story.",
+        shortcuts: el("nav", {className: "cover-links", "aria-label": "Fan shortcuts"},
+          el("a", {href: latest.href, title: latest.title + " · " + publishedDate}, "Bigg Boss 20"),
+          el("a", {href: "/wallpapers/#make"}, "Make a wallpaper")),
         cardText: el(React.Fragment, null, el("strong", null, featured.title), openGuide("Listen on Pune 06 Radio", "#radio")),
         signatureText: "Harsh Machare", imageSrc: portrait,
         imageAlt: "Fan artwork of Yung DSA facing the camera in a gold mirrored visor",

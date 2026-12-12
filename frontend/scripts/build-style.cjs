@@ -86,7 +86,7 @@ ${breadcrumb("About & disclosures")}<section class="section body-copy"><span cla
   fs.writeFileSync(path.join(root,"public/style/index.html"), require("./style-orbit.cjs")({data,pageInfo:pages.find(p=>p.path==="/style/")}));
   const fitDir = path.join(root, "public/style/fit-check");
   fs.mkdirSync(fitDir, { recursive: true });
-  fs.writeFileSync(path.join(fitDir, "index.html"), require("./fit-check.cjs")(data));
+  fs.writeFileSync(path.join(fitDir, "index.html"), require("./fit-check.cjs")(data, sketch));
   console.log("Generated the Fit Check and 5 static style pages from " + data.products.length + " checked catalogue entries.");
 })();
 

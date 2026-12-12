@@ -1,6 +1,16 @@
 (() => {
   'use strict';
   const { products, date } = JSON.parse(document.getElementById('fit-data').textContent);
+  document.querySelectorAll("img[data-photo], .tile-image img").forEach(image => {
+    const present = () => {
+      const missing = image.complete && !image.naturalWidth;
+      image.hidden = missing;
+      image.parentElement.classList.toggle("missing-photo", missing);
+    };
+    image.addEventListener("error", present);
+    image.addEventListener("load", present);
+    present();
+  });
   const form = document.querySelector('[data-builder]');
   const result = document.querySelector('[data-result]');
   const status = document.querySelector('[data-status]');

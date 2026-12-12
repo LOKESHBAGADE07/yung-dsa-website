@@ -142,9 +142,25 @@ document.addEventListener('keydown',event=>{
  menu.open=false;menu.querySelector('summary').focus();
 });
 document.addEventListener('click',event=>{if(menu.open&&!menu.contains(event.target))menu.open=false;});
-window.addEventListener('resize',()=>{if(innerWidth>760&&menu.open)menu.open=false;});
+window.addEventListener('resize',()=>{if(menu.open&&getComputedStyle(menu).display==='none')menu.open=false;});
 const reveal=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.remove('is-pending');reveal.unobserve(entry.target);}}),{threshold:.08});
 if(!reduced.matches)document.querySelectorAll('.pieces-heading,.guide-section>div').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('reveal','is-pending');reveal.observe(el);}});
-document.querySelectorAll('img').forEach(img=>{const fail=()=>img.parentElement.classList.add('image-unavailable');img.addEventListener('error',fail);if(img.complete&&!img.naturalWidth)fail();});
+document.querySelectorAll('img').forEach(img=>{
+ const fail=()=>{
+  if(!img.isConnected)return;
+  if(img.closest('.hero-photo')&&!img.dataset.fallback){
+   const credit=document.querySelector('.hero-foot a');
+   img.dataset.fallback='sony';
+   img.alt='Yung DSA portrait by Sony Music India via Rolling Stone India';
+   credit.href='https://rollingstoneindia.com/yung-dsa-interview-maaf-kar-yeda-yung/';
+   credit.textContent='Photo · Sony Music India via Rolling Stone India';
+   img.src='/v2/assets/sony-portrait-1280.jpg';
+   return;
+  }
+  img.parentElement.classList.add('image-unavailable');
+ };
+ img.addEventListener('error',fail);
+ if(img.complete&&!img.naturalWidth)fail();
+});
 document.body.classList.add('is-enhanced');
 })();

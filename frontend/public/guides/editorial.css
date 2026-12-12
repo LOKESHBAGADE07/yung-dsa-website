@@ -5,7 +5,7 @@
 .wallpaper-choices a > span { font-size: 14px; color: var(--muted); line-height: 1.45; }
 .wallpaper-choices a:hover strong { text-decoration: underline; }
 .table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-@media (max-width: 650px) {
+@media (max-width: 650px), (min-width: 540px) and (max-aspect-ratio: 3/5) {
   body { font-size: 1rem; line-height: 1.68; }
   header, main, footer { --gutter: clamp(1rem, 4.5vw, 1.75rem); }
   header { align-items: stretch; flex-direction: column; gap: .45rem; padding: .9rem var(--gutter) 0; }
@@ -49,4 +49,16 @@
   .related nav { flex-direction: column; gap: 0; }
   .related nav a { display: flex; align-items: center; min-height: 44px; border-bottom: 1px solid var(--line); }
   footer { padding: 1.5rem var(--gutter); font-size: .8125rem; }
+}
+
+/* A phone with Request desktop site can report a 980px portrait viewport. */
+@media (min-width: 540px) and (max-aspect-ratio: 3/5) {
+  html { font-size: clamp(100%, 3.55vw, 250%); }
+  .article-hero, .article-body, .lede { max-width: none; }
+  .brand, .timeline p, .related nav { font-size: 1rem; }
+  .brand span, .eyebrow, .timeline time, .small, .download, .wallpaper-choices a > span, table, caption { font-size: .83rem; }
+  .wallpaper-choices { grid-template-columns: minmax(0,1fr); gap: .6rem; }
+  .wallpaper-layout img { width: min(62%, 15rem); }
+  header nav a, .related nav a, .video button { min-height: 2.65rem; }
+  .video button { white-space: normal; }
 }

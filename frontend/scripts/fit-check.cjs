@@ -19,12 +19,12 @@ function productChoices(label, name, products) {
   </div></fieldset>`;
 }
 
-function productFigure(product, slot) {
-  return `<figure class="hero-piece ${slot}"><div class="product-photo"><img data-photo="${slot}" src="${escape(product.image)}" alt="${escape(product.name)}" width="${product.imageWidth}" height="${product.imageHeight}" fetchpriority="high"></div>
+function productFigure(product, slot, sketch) {
+  return `<figure class="hero-piece ${slot}"><div class="product-photo"><img data-photo="${slot}" src="${escape(product.image)}" alt="${escape(product.name)}" width="${product.imageWidth}" height="${product.imageHeight}" fetchpriority="high"><span class="category-sketch">${sketch(product.category)}Category sketch · Photo unavailable</span></div>
     <figcaption><span>${slot === 'frames' ? 'Sunglasses' : 'Lowers'}</span><strong data-name="${slot}">${escape(product.name)}</strong></figcaption></figure>`;
 }
 
-module.exports = function fitCheckPage(catalogue) {
+module.exports = function fitCheckPage(catalogue, sketch) {
   const frames = catalogue.products.filter(product => product.category === 'eyewear');
   const lowers = catalogue.products.filter(product => product.category === 'lowers');
   const first = frames[0], second = lowers[0];
@@ -48,7 +48,7 @@ module.exports = function fitCheckPage(catalogue) {
 <main id="main"><div class="intro"><h1>06 <em>Fit Check</em></h1><p>Pair sunglasses with baggy lowers. Pick your budget and share the combination.</p></div>
 <div class="workspace">
 <section class="look-sheet" aria-label="Your selected pair">
-  <div class="diptych">${productFigure(first, 'frames')}${productFigure(second, 'lowers')}</div>
+  <div class="diptych">${productFigure(first, 'frames', sketch)}${productFigure(second, 'lowers', sketch)}</div>
   <div class="receipt" id="pair-receipt" aria-live="polite" aria-atomic="true"><div><span>Pair total</span><strong data-total>${money(total)}</strong></div><p data-balance>${money(Math.abs(2500-total))} ${total > 2500 ? 'over' : 'under'} budget</p></div>
   <p class="fine">Similar-style picks · Prices checked <time datetime="${escape(catalogue.updatedAt)}">${date}</time>. Delivery and stock depend on the retailer.</p>
 </section>

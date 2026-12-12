@@ -1,5 +1,18 @@
 (function () {
   "use strict";
+  // Retain the category illustration when the retailer cannot serve a photo.
+  var drawing = document.querySelector(".hero-art svg");
+  document.querySelectorAll(".product-art .retailer-photo").forEach(function(image) {
+    function fallback() {
+      if (!image.isConnected) return;
+      var label = image.parentElement.querySelector(".sketch-label");
+      if (label) label.textContent = drawing ? "Category sketch · Photo unavailable" : "Retailer photo unavailable";
+      if (drawing) image.replaceWith(drawing.cloneNode(true));
+      else image.remove();
+    }
+    image.addEventListener("error", fallback, {once: true});
+    if (image.complete && !image.naturalWidth) fallback();
+  });
   var privacyOptOut = navigator.globalPrivacyControl === true || navigator.doNotTrack === "1";
   var filter = document.querySelector("[data-style-filter]");
   if (filter && window.StyleFinder) {
