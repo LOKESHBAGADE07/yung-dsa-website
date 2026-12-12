@@ -3,7 +3,7 @@
   const panel = document.querySelector('#make');
   const canvas = panel.querySelector('canvas');
   const label = panel.querySelector('input[type=text]');
-  const save = panel.querySelector('button:not([data-copy-maker])');
+  const save = panel.querySelector('[data-save]');
   const afterSave = panel.querySelector('[data-after-save]');
   const message = panel.querySelector('[role=status]');
   const spec = panel.querySelector('output');
@@ -87,8 +87,6 @@
 
   function enable() {
     preview();
-    panel.querySelector('[data-composer]').hidden = false;
-    panel.querySelector('[data-static]').hidden = true;
     panel.addEventListener('input', preview);
     afterSave.querySelector('[data-copy-maker]').addEventListener('click', async () => {
       const link = 'https://yungdsa.com/wallpapers/#make';
@@ -126,6 +124,9 @@
         }, 'image/png');
       } catch { failed(); }
     });
+    save.disabled = false;
+    panel.querySelector('[data-composer]').hidden = false;
+    panel.querySelector('[data-static]').hidden = true;
   }
   Promise.all([font,mono].map(name => document.fonts.load('40px "' + name + '"')))
     .then(enable).catch(() => { /* The original static artwork stays available. */ });

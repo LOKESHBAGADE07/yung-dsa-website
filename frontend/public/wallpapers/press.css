@@ -1,7 +1,7 @@
 @font-face{font-family:'League Gothic';src:url('/v2/assets/league-gothic.woff2') format('woff2');font-display:swap}
 @font-face{font-family:'Space Mono';src:url('/v2/assets/space-mono.woff2') format('woff2');font-display:swap}
 #make { padding: 0; border: 0; scroll-margin-top: .5rem; }
-#make [hidden] { display: none; }
+#make [hidden] { display: none !important; }
 #make [data-composer] {
   --foil: var(--selected-ink, #f6bb54);
   display: grid; grid-template-columns: minmax(0,.88fr) minmax(0,1.12fr);
@@ -54,5 +54,4 @@
   border: 0; padding: 0; color: var(--foil); background: transparent;
   font: 600 .9rem 'DM Sans', sans-serif; text-decoration: underline; text-underline-offset: .18em;
 }
-#make [data-after-save][hidden] { display: none; }
 #make [role=status] { overflow-wrap: anywhere; }

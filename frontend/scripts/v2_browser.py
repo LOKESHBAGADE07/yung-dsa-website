@@ -114,14 +114,30 @@ def check_adaptive_layout(browser, base):
 
 
 def check_wallpaper_and_fallbacks(browser, base):
+    with browser.new_context(java_script_enabled=False) as context:
+        page = context.new_page()
+        page.goto(base + "/wallpapers/#make")
+        expect(page.locator("#make [data-composer]")).to_be_hidden()
+        expect(page.locator("#make [data-static]")).to_be_visible()
+        expect(page.locator(".wallpaper-layout a[download]")).to_be_visible()
     with browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True) as context:
         page = context.new_page()
         requests = []
         page.on("request", lambda request: requests.append(request.url + (request.post_data or "")))
         page.route("https://**/*", lambda route: route.abort())
+        # Reproduce a cold font load. Visible controls must respond to the first tap.
+        page.add_init_script("""if (location.pathname === '/wallpapers/') {
+            const ready = new Promise(resolve => { window.releaseFonts = resolve; });
+            const load = document.fonts.load.bind(document.fonts);
+            document.fonts.load = (...args) => ready.then(() => load(...args));
+        }""")
         page.goto(base + "/wallpapers/#make")
-        button = page.locator("#make button:not([data-copy-maker])")
+        button = page.locator("#make [data-save]")
+        expect(button).to_be_hidden()
+        expect(button).to_be_disabled()
+        page.evaluate("window.releaseFonts()")
         expect(button).to_be_visible()
+        expect(button).to_be_enabled()
         for name, height in [("gold-tall", 3200), ("ice-classic", 2560)]:
             if height == 2560:
                 page.locator('#make input[value="ice"]').check()
